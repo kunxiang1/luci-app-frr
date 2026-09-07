@@ -348,6 +348,8 @@ gen_ifaces() {
 		body=""
 		c=$(uci -q get frr.$sid.cost);          [ -n "$c" ] && body="$body
  ip ospf cost $c"
+		p=$(uci -q get frr.$sid.priority);      [ -n "$p" ] && body="$body
+ ip ospf priority $p"
 		nt=$(uci -q get frr.$sid.network_type); [ -n "$nt" ] && body="$body
  ip ospf network $nt"
 		case "$(uci -q get frr.$sid.auth)" in
@@ -428,10 +430,11 @@ line vty
 case "$1" in
 --stdout) render; exit 0 ;;
 --check)
-	t=$(mktemp); render >"$t"
-	cmp -s "$t" "$FFCONF" || { rm -f "$t"; exit 1; }
-	gen_daemons | cmp -s - "$DAEMONS" || { rm -f "$t"; exit 1; }
-	rm -f "$t"; exit 0
+	# NB: never name the temp var `t` — render()/gen_* reuse `t` internally.
+	tchk=$(mktemp); render >"$tchk"
+	cmp -s "$tchk" "$FFCONF" || { rm -f "$tchk"; exit 1; }
+	gen_daemons | cmp -s - "$DAEMONS" || { rm -f "$tchk"; exit 1; }
+	rm -f "$tchk"; exit 0
 	;;
 esac
 

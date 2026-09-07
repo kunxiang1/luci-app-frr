@@ -185,36 +185,38 @@ return view.extend({
 		};
 
 		/* ================= BGP ================= */
+		// tabs follow the CLI config order a beginner would type:
+		// AS/router-id -> neighbor -> advertise -> aggregate; optional knobs in 高级
 		s = m.section(form.NamedSection, 'bgp', 'bgp', _('BGP'));
 		s.tab('general', _('基本配置'));
-		s.tab('priority', _('路由优先级'));
+		s.tab('neighbors', _('邻居配置'));
 		s.tab('networks4', _('IPv4 单播'));
 		s.tab('networks6', _('IPv6 单播'));
-		s.tab('neighbors', _('邻居配置'));
 		s.tab('aggregates', _('聚合地址'));
+		s.tab('advanced', _('高级'));
 
 		o = s.taboption('general', form.Flag, 'enabled', _('启用 BGP'));
 		o = s.taboption('general', form.Value, 'as', _('本机 AS 号'));
 		o.validate = intRange(1, 4294967295);
 		o = s.taboption('general', form.Value, 'router_id', _('路由器 ID'));
 		o.validate = function(sid, val) { return v4(val) || _('无效 IPv4 地址'); };
-		o = s.taboption('general', form.Value, 'keepalive', _('心跳包间隔（秒）'));
-		o.default = '60'; o.validate = intRange(0, 65535);
-		o = s.taboption('general', form.Value, 'holdtime', _('保持时间（秒）'), _('0 表示关闭保持计时器；心跳时间应小于保持时间的 1/3。'));
-		o.default = '180'; o.validate = intRange(0, 65535);
-		o = s.taboption('general', form.Flag, 'gr', _('平滑重启'));
-		o = s.taboption('general', form.Value, 'gr_period', _('平滑重启周期（秒）'));
-		o.depends('gr', '1'); o.default = '120'; o.validate = intRange(1, 3600);
 
-		o = s.taboption('priority', form.Value, 'distance_ebgp', _('EBGP 路由管理距离'));
+		o = s.taboption('advanced', form.Value, 'keepalive', _('心跳包间隔（秒）'));
+		o.default = '60'; o.validate = intRange(0, 65535);
+		o = s.taboption('advanced', form.Value, 'holdtime', _('保持时间（秒）'), _('0 表示关闭保持计时器；心跳时间应小于保持时间的 1/3。'));
+		o.default = '180'; o.validate = intRange(0, 65535);
+		o = s.taboption('advanced', form.Flag, 'gr', _('平滑重启'));
+		o = s.taboption('advanced', form.Value, 'gr_period', _('平滑重启周期（秒）'));
+		o.depends('gr', '1'); o.default = '120'; o.validate = intRange(1, 3600);
+		o = s.taboption('advanced', form.Value, 'distance_ebgp', _('EBGP 路由管理距离'));
 		o.default = '20'; o.validate = intRange(1, 255);
-		o = s.taboption('priority', form.Value, 'distance_ibgp', _('IBGP 路由管理距离'));
+		o = s.taboption('advanced', form.Value, 'distance_ibgp', _('IBGP 路由管理距离'));
 		o.default = '200'; o.validate = intRange(1, 255);
-		o = s.taboption('priority', form.Value, 'distance_local', _('本地路由管理距离'));
+		o = s.taboption('advanced', form.Value, 'distance_local', _('本地路由管理距离'));
 		o.default = '200'; o.validate = intRange(1, 255);
-		o = s.taboption('priority', form.Value, 'maxpath_ebgp', _('EBGP 最大路径数'));
+		o = s.taboption('advanced', form.Value, 'maxpath_ebgp', _('EBGP 最大路径数'));
 		o.default = '8'; o.validate = intRange(1, 256);
-		o = s.taboption('priority', form.Value, 'maxpath_ibgp', _('IBGP 最大路径数'));
+		o = s.taboption('advanced', form.Value, 'maxpath_ibgp', _('IBGP 最大路径数'));
 		o.default = '8'; o.validate = intRange(1, 256);
 
 		o = s.taboption('networks4', form.DynamicList, 'network4', _('宣告网段'));
@@ -262,38 +264,38 @@ return view.extend({
 		/* ================= OSPFv2 ================= */
 		s = m.section(form.NamedSection, 'ospf', 'ospf', _('OSPFv2'));
 		s.tab('general', _('基本配置'));
-		s.tab('timers', _('定时器'));
-		s.tab('redistribute', _('路由重发布'));
 		s.tab('areas', _('区域'));
 		s.tab('networks', _('宣告网段'));
 		s.tab('interfaces', _('接口'));
+		s.tab('advanced', _('高级'));
 
 		o = s.taboption('general', form.Flag, 'enabled', _('启用 OSPFv2'));
-		o = s.taboption('general', form.Value, 'router_id', _('路由器 ID'), _('留空则自动选择。'));
+		o = s.taboption('general', form.Value, 'router_id', _('路由器 ID'), _('留空则自动选择。FRR 的 OSPF 为单实例，无进程号。'));
 		o.validate = function(sid, val) { return val === '' || v4(val) || _('无效 IPv4 地址'); };
-		o = s.taboption('general', form.Value, 'distance_intra', _('域内优先级'));
+
+		o = s.taboption('advanced', form.Value, 'distance_intra', _('域内优先级'));
 		o.default = '110'; o.validate = intRange(1, 255);
-		o = s.taboption('general', form.Value, 'distance_inter', _('域间优先级'));
+		o = s.taboption('advanced', form.Value, 'distance_inter', _('域间优先级'));
 		o.default = '110'; o.validate = intRange(1, 255);
-		o = s.taboption('general', form.Value, 'distance_external', _('外部优先级'));
+		o = s.taboption('advanced', form.Value, 'distance_external', _('外部优先级'));
 		o.default = '110'; o.validate = intRange(1, 255);
-		o = s.taboption('general', form.Value, 'maxpath', _('最大等价路由条数'));
+		o = s.taboption('advanced', form.Value, 'maxpath', _('最大等价路由条数'));
 		o.validate = intRange(1, 64);
-		o = s.taboption('general', form.Flag, 'rfc1583', _('RFC1583 兼容'));
+		o = s.taboption('advanced', form.Flag, 'rfc1583', _('RFC1583 兼容'));
 
-		o = s.taboption('timers', form.Value, 'spf_delay', _('SPF 计算延迟（毫秒）'), _('默认 200。'));
+		o = s.taboption('advanced', form.Value, 'spf_delay', _('SPF 计算延迟（毫秒）'), _('默认 200。'));
 		o.validate = intRange(0, 600000);
-		o = s.taboption('timers', form.Value, 'spf_hold', _('SPF 计算间隔（毫秒）'), _('默认 1000。'));
+		o = s.taboption('advanced', form.Value, 'spf_hold', _('SPF 计算间隔（毫秒）'), _('默认 1000。'));
 		o.validate = intRange(0, 600000);
-		o = s.taboption('timers', form.Value, 'spf_max', _('SPF 最大间隔（毫秒）'), _('默认 5000。'));
+		o = s.taboption('advanced', form.Value, 'spf_max', _('SPF 最大间隔（毫秒）'), _('默认 5000。'));
 		o.validate = intRange(0, 600000);
 
-		o = s.taboption('redistribute', form.DynamicList, 'redistribute', _('路由重发布'), _('格式：协议[:度量值[:路由映射]]'));
+		o = s.taboption('advanced', form.DynamicList, 'redistribute', _('路由重发布'), _('格式：协议[:度量值[:路由映射]]'));
 		o.validate = function(sid, val) { if (val === '') return true; return redir(val) || _('格式：协议[:度量值[:路由映射]]'); };
-		o = s.taboption('redistribute', form.Flag, 'default_originate', _('通告默认路由'));
-		o = s.taboption('redistribute', form.Flag, 'always', _('总是'));
+		o = s.taboption('advanced', form.Flag, 'default_originate', _('通告默认路由'));
+		o = s.taboption('advanced', form.Flag, 'always', _('总是'));
 		o.depends('default_originate', '1');
-		o = s.taboption('redistribute', form.Value, 'default_metric', _('默认路由度量值'));
+		o = s.taboption('advanced', form.Value, 'default_metric', _('默认路由度量值'));
 		o.depends('default_originate', '1');
 		o.validate = intRange(0, 16777214);
 
@@ -320,6 +322,8 @@ return view.extend({
 		ifaceValue(sub);
 		o = sub.option(form.Value, 'cost', _('开销'));
 		o.validate = intRange(1, 65535);
+		o = sub.option(form.Value, 'priority', _('DR 优先级'), _('0-255，0 表示不参与选举。'));
+		o.validate = intRange(0, 255);
 		o = sub.option(form.ListValue, 'network_type', _('网络类型'));
 		o.value('', _('默认'));
 		['broadcast', 'point-to-point', 'non-broadcast', 'point-to-multipoint'].forEach(function(v) { o.value(v, v); });
@@ -342,26 +346,13 @@ return view.extend({
 		/* ================= RIP ================= */
 		s = m.section(form.NamedSection, 'rip', 'rip', _('RIP'));
 		s.tab('general', _('基本配置'));
-		s.tab('timers', _('定时器'));
 		s.tab('networks', _('网络与重发布'));
 		s.tab('interfaces', _('接口'));
+		s.tab('advanced', _('高级'));
 
 		o = s.taboption('general', form.Flag, 'enabled', _('启用 RIP'));
 		o = s.taboption('general', form.ListValue, 'version', _('版本'));
 		o.value('1', 'RIPv1'); o.value('2', 'RIPv2');
-		o = s.taboption('general', form.Value, 'distance', _('路由优先级（管理距离）'));
-		o.default = '120'; o.validate = intRange(1, 255);
-		o = s.taboption('general', form.Value, 'default_metric', _('重发布路由默认度量值'));
-		o.validate = intRange(1, 16);
-		o = s.taboption('general', form.Value, 'maxpath', _('最大等价路由条数'));
-		o.validate = intRange(1, 64);
-
-		o = s.taboption('timers', form.Value, 'update_timer', _('更新间隔（秒）'), _('默认 30。'));
-		o.validate = intRange(1, 65535);
-		o = s.taboption('timers', form.Value, 'timeout_timer', _('失效时间（秒）'), _('默认 180。'));
-		o.validate = intRange(1, 65535);
-		o = s.taboption('timers', form.Value, 'flush_timer', _('清除时间（秒）'), _('默认 120。'));
-		o.validate = intRange(1, 65535);
 
 		o = s.taboption('networks', form.DynamicList, 'network', _('宣告网段'), _('要宣告的网段，如 192.168.1.0/24'));
 		o.validate = function(sid, val) { if (val === '') return true; return v4c(val) || _('无效 IPv4 网段'); };
@@ -370,6 +361,19 @@ return view.extend({
 		o = s.taboption('networks', form.DynamicList, 'redistribute', _('路由重发布'), _('格式：协议[:度量值[:路由映射]]'));
 		o.validate = function(sid, val) { if (val === '') return true; return redir(val) || _('格式：协议[:度量值[:路由映射]]'); };
 		o = s.taboption('networks', form.Flag, 'default_originate', _('通告默认路由'));
+
+		o = s.taboption('advanced', form.Value, 'distance', _('路由优先级（管理距离）'));
+		o.default = '120'; o.validate = intRange(1, 255);
+		o = s.taboption('advanced', form.Value, 'default_metric', _('重发布路由默认度量值'));
+		o.validate = intRange(1, 16);
+		o = s.taboption('advanced', form.Value, 'maxpath', _('最大等价路由条数'));
+		o.validate = intRange(1, 64);
+		o = s.taboption('advanced', form.Value, 'update_timer', _('更新间隔（秒）'), _('默认 30。'));
+		o.validate = intRange(1, 65535);
+		o = s.taboption('advanced', form.Value, 'timeout_timer', _('失效时间（秒）'), _('默认 180。'));
+		o.validate = intRange(1, 65535);
+		o = s.taboption('advanced', form.Value, 'flush_timer', _('清除时间（秒）'), _('默认 120。'));
+		o.validate = intRange(1, 65535);
 
 		o = s.taboption('interfaces', form.SectionValue, '_ripif', form.TypedSection, 'rip_interface', _('RIP 接口'));
 		sub = o.subsection; sub.anonymous = true; sub.addremove = true;
@@ -401,15 +405,17 @@ return view.extend({
 		/* ================= ISIS ================= */
 		s = m.section(form.NamedSection, 'isis', 'isis', _('ISIS'));
 		s.tab('general', _('基本配置'));
-		s.tab('redistribute', _('路由重发布'));
 		s.tab('interfaces', _('接口'));
+		s.tab('redistribute', _('路由重发布'));
+		s.tab('advanced', _('高级'));
 
 		o = s.taboption('general', form.Flag, 'enabled', _('启用 ISIS'));
 		o = s.taboption('general', form.Value, 'name', _('进程标签'), _('router isis 后的名称。'));
 		o = s.taboption('general', form.DynamicList, 'net', _('NET 地址'), _('网络实体标题，如 49.0001.0000.0000.0001.00'));
 		o = s.taboption('general', form.ListValue, 'is_type', _('设备类型'));
 		o.value('level-1', 'Level-1'); o.value('level-2', 'Level-2'); o.value('level-1-2', 'Level-1-2');
-		o = s.taboption('general', form.ListValue, 'metric_style', _('度量风格'));
+
+		o = s.taboption('advanced', form.ListValue, 'metric_style', _('度量风格'));
 		o.value('', _('默认')); o.value('narrow', 'Narrow'); o.value('wide', 'Wide'); o.value('both', 'Both');
 
 		o = s.taboption('redistribute', form.DynamicList, 'redistribute', _('路由重发布'), _('格式：协议[:度量值[:路由映射]]'));
