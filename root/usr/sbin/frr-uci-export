@@ -4,20 +4,121 @@
 #   frr-uci-export           write files + reload/restart (stop if globally disabled)
 #   frr-uci-export --stdout  print generated frr.conf (preview)
 #   frr-uci-export --check   exit 0 iff installed files match what we would generate
+#
+# Design rule: NEVER emit a keyword whose value is empty. A single line such as
+# " bgp router-id " makes the whole frr.conf unparseable, and FRR reads that file
+# as one unit — every daemon then fails to come up, not just the affected one.
 CONFDIR=${CONFDIR:-/etc/frr}
 DAEMONS=${DAEMONS:-$CONFDIR/daemons}
 FFCONF=${FFCONF:-$CONFDIR/frr.conf}
+UCICONF=${UCICONF:-/etc/config/frr}
+RELOAD_PY=${RELOAD_PY:-/usr/lib/frr/frr-reload.py}   # frr-pythontools 提供；缺了就用 restart 兜底
+VTYSH=${VTYSH:-/usr/bin/vtysh}                       # 下发前用 `vtysh -C` 试解析新配置
+LOG=${LOG:-/tmp/frr-uci-export.log}
 
 g() { uci -q get "frr.$1"; }
 on() { [ "$(g "$1")" = 1 ]; }
 hasbin() { [ -x "${BINDIR:-/usr/sbin}/$1" ] || [ -x "/usr/lib/frr/$1" ]; }   # skip config for daemons whose package isn't installed; /usr/lib/frr = upstream FRR default path
 gl() { g "$1" | tr ' ' '\n'; }          # list entries, one per line
-secids() { uci -q show frr | sed -n "s/^frr\.\([^=.]*\)=${1}$/\1/p"; }
+# Section ids of a given type. Option lines are "frr.NAME.option=value" and
+# section lines are "frr.NAME=type", so anchor on the value — then verify with
+# `uci get`, which keeps hand-written names containing dots working while
+# rejecting the (unlikely) option whose value happens to equal a type name.
+secids() {
+	uci -q show frr 2>/dev/null | sed -n "s/^frr\.\([^=]*\)=${1}$/\1/p" | while read -r s; do
+		[ "$(uci -q get "frr.$s")" = "$1" ] && echo "$s"
+	done
+}
 on_any() { [ -n "$(secids "$1")" ]; }   # any section of type exists
+# True only if at least one instance has every listed field non-empty: a section
+# the user added but never filled must NOT pull its daemon up.
+any_filled() {
+	t=$1; shift
+	for sid in $(secids "$t"); do
+		ok=1
+		for f in "$@"; do [ -n "$(uci -q get "frr.$sid.$f")" ] || ok=0; done
+		[ "$ok" = 1 ] && return 0
+	done
+	return 1
+}
+# Deterministic key-chain name for RIP MD5: FRR md5 needs `key-chain NAME` plus a
+# key chain object, while the UI only collects a password — derive the name.
+# 接口名里的 - . : _ 都是合法且可读的，只把真正会破坏配置的字符换成 _。
+ripkey() { printf 'RIP-%s' "$(printf '%s' "$1" | sed 's/[^A-Za-z0-9_.:-]/_/g')"; }
+
+# service frr <action>，把 init 脚本的输出收进日志文件（绝不能落到 stdout，
+# 见文件末尾关于 watchfrr 继承管道的说明），失败时把原因回给前端并记一份 syslog
+# ——页面在 apply 完成后会立刻刷新，通知可能来不及显示，设备上得留痕。
+svc() {
+	: > "$LOG"
+	if service frr "$1" </dev/null >>"$LOG" 2>&1; then
+		return 0
+	fi
+	echo "service frr $1 failed:" >&2
+	tail -n 20 "$LOG" >&2 2>/dev/null
+	logger -t frr-uci-export "service frr $1 failed: $(tail -n 3 "$LOG" 2>/dev/null | tr '\n' ' ')" 2>/dev/null
+	return 1
+}
+# watchfrr 在不在（不看 vtysh，避免 socket 卡住时误判）
+frr_running() { pidof watchfrr >/dev/null 2>&1; }
+
+# 取 daemons 文件里 =yes 的守护进程名单（判断"启用集合"是否变化时用）
+yes_set() { sed -n 's/^\([A-Za-z0-9_]*\)=yes$/\1/p' "$1" 2>/dev/null | sort; }
+
+# 下发前把新配置交给每个守护进程"试解析"一遍（vtysh -C / --dryrun：只校验不生效，
+# 实测非法配置 rc=2 并打印具体行号，合法 rc=0，且不会改动 running-config）。
+# 这一步专门挡住"生成器写出某个 daemon 不认的命令"——那种情况下 FRR 会拒绝整份
+# frr.conf（processing failure），而界面只会看到一句含糊的失败。
+validate_conf() { # $1 = 待校验的配置文件
+	frr_running || return 0              # 守护进程没跑就无从校验，放行
+	[ -x "$VTYSH" ] || return 0
+	: > "$LOG"
+	to_run 20 "$VTYSH" -C -f "$1"
+	# 只把"解析类"报错当失败；连不上守护进程之类的干扰不算配置非法
+	if grep -qE "Unknown command|processing failure|Command incomplete|^%" "$LOG"; then
+		return 1
+	fi
+	return 0
+}
+
+# 给可能挂住的子命令套硬超时（BusyBox 没有 timeout applet）。这些命令最终跑在
+# rpcd 的 file.exec 里，一旦挂住就会堵死单线程的 rpcd，整页瘫痪。
+# 看门狗比对 /proc/<pid>/stat 的启动时刻，避免 PID 复用后误杀无关进程。
+to_run() { # to_run <secs> <cmd...>   （输出追加到 $LOG）
+	to_out=$(mktemp)
+	to_secs=$1; shift
+	"$@" </dev/null >"$to_out" 2>&1 &
+	p=$!
+	st=$(awk '{print $22}' "/proc/$p/stat" 2>/dev/null)
+	( sleep "$to_secs"
+	  [ -r "/proc/$p/stat" ] || exit 0
+	  [ "$(awk '{print $22}' "/proc/$p/stat" 2>/dev/null)" = "$st" ] && kill -9 "$p" 2>/dev/null
+	) </dev/null >/dev/null 2>&1 &
+	k=$!
+	wait "$p" 2>/dev/null
+	rc=$?
+	kill "$k" 2>/dev/null
+	cat "$to_out" >>"$LOG"
+	rm -f "$to_out"
+	return $rc
+}
+
+# 增量下发：只把 frr.conf 与 running-config 的差量下发给**在跑**的守护进程
+# （FRR 官方文档 frr-reload.html："attempts to update the configuration of running
+# daemons … calculate the delta … execute the required sequence of vtysh commands"）。
+# 注意它有两个"不做"（维护者 Donald Sharp 明确说过）：不负责写 /etc/frr/frr.conf
+# （文件我们已经写好），也不负责起停守护进程——所以只在"守护进程集合没变"时用它。
+reload_delta() {
+	[ -x "$RELOAD_PY" ] || return 1
+	command -v python3 >/dev/null 2>&1 || return 1
+	: > "$LOG"
+	to_run 20 python3 "$RELOAD_PY" --reload --confdir "$CONFDIR" "$FFCONF"
+}
 
 gen_daemons() {
 	frr_on=$(on global.enabled && echo yes || echo no)
 	d() { on "$1.enabled" && hasbin "$2" && [ "$frr_on" = yes ] && echo yes || echo no; }
+	x() { on "global.$1" && hasbin "$1" && [ "$frr_on" = yes ] && echo yes || echo no; }   # explicit switch (name == binary)
 	cat <<EOF
 # generated by luci-app-frr from /etc/config/frr - do not edit
 zebra=yes
@@ -34,12 +135,12 @@ babeld=$(d babel babeld)
 pimd=$(d pim pimd)
 pim6d=$(d pim6 pim6d)
 ldpd=$(d ldp ldpd)
-nhrpd=$(d nhrp nhrpd)
+nhrpd=$(x nhrpd)
 pathd=$( { on path.enabled || { [ "$(g sr.enabled)" = 1 ] && [ "$(g sr.mpls_te)" = 1 ]; }; } && hasbin pathd && [ "$frr_on" = yes ] && echo yes || echo no)
-pbrd=$(d pbr pbrd)
-fabricd=$(d fabric fabricd)
-vrrpd=$([ "$frr_on" = yes ] && hasbin vrrpd && on_any vrrp && echo yes || echo no)
-bfdd=$([ "$frr_on" = yes ] && hasbin bfdd && on_any bfd && echo yes || echo no)
+pbrd=$(x pbrd)
+fabricd=$(x fabricd)
+vrrpd=$([ "$frr_on" = yes ] && hasbin vrrpd && any_filled vrrp ifname vrid && echo yes || echo no)
+bfdd=$([ "$frr_on" = yes ] && hasbin bfdd && any_filled bfd peer && echo yes || echo no)
 vtysh_enable=yes
 zebra_options="  -A 127.0.0.1 -s 90000000"
 mgmtd_options="  -A 127.0.0.1"
@@ -64,12 +165,15 @@ EOF
 }
 
 # "proto:metric:route-map" -> "redistribute proto [metric M] [route-map R]"
+# 度量值里的逗号换成空格：EIGRP 的 metric 是 Cisco 五元组（bandwidth delay reliability
+# load MTU），界面里用逗号写（1000,100,255,1,1500），到这儿展开成空格分隔。
 redir() {
 	proto=${1%%:*}; rest=${1#*:}
 	if [ "$rest" = "$1" ]; then metric=; rmap=
 	else
 		metric=${rest%%:*}; rmap=${rest#*:}
 		[ "$rmap" = "$metric" ] && rmap=
+		metric=$(printf '%s' "$metric" | tr ',' ' ')
 	fi
 	printf 'redistribute %s' "$proto"
 	[ -n "$metric" ] && printf ' metric %s' "$metric"
@@ -78,34 +182,54 @@ redir() {
 }
 
 gen_bgp() {
-	echo "!
-router bgp $(g bgp.as)
- bgp router-id $(g bgp.router_id)
- no bgp ebgp-requires-policy"
-	# FRR 10.x: keepalive/holdtime moved from global `timers` to per-neighbor;
-	# ebgp-requires-policy defaults ON and silently drops all eBGP updates (verified on 10.4.1)
-	[ -n "$(g bgp.distance_ebgp)" ] && echo " distance bgp $(g bgp.distance_ebgp) $(g bgp.distance_ibgp) $(g bgp.distance_local)"
-	on bgp.gr && echo " graceful-restart
- graceful-restart period $(g bgp.gr_period)"
-	[ -n "$(g bgp.maxpath_ebgp)" ] && echo " maximum-paths $(g bgp.maxpath_ebgp)"
-	[ -n "$(g bgp.maxpath_ibgp)" ] && echo " maximum-paths ibgp $(g bgp.maxpath_ibgp)"
+	# FRR activates every neighbor in the IPv4 AF by default
+	# (`bgp default ipv4-unicast`), which makes the "激活" checkbox a no-op there.
+	# If any v4 neighbor is left unchecked, turn the default off and rely on the
+	# explicit `neighbor X activate` emitted in the ipv4 AF loop below.
+	need_no_default=0
 	for sid in $(secids bgp_neighbor); do
-		n=$(uci -q get frr.$sid.address); r=$(uci -q get frr.$sid.remote_as)
+		n=$(uci -q get "frr.$sid.address")
+		case $n in ''|*:*) continue;; esac
+		[ "$(uci -q get "frr.$sid.activate")" = 1 ] || need_no_default=1
+	done
+
+	echo "!
+router bgp $(g bgp.as)"
+	rid=$(g bgp.router_id); [ -n "$rid" ] && echo " bgp router-id $rid"
+	# FRR 10.x: ebgp-requires-policy defaults ON and silently drops all eBGP updates (verified on 10.4.1)
+	echo " no bgp ebgp-requires-policy"
+	[ "$need_no_default" = 1 ] && echo " no bgp default ipv4-unicast"
+	de=$(g bgp.distance_ebgp); di=$(g bgp.distance_ibgp); dl=$(g bgp.distance_local)
+	if [ -n "$de" ] && [ -n "$di" ] && [ -n "$dl" ]; then
+		echo " distance bgp $de $di $dl"
+	fi
+	if on bgp.gr; then
+		echo " graceful-restart"
+		gp=$(g bgp.gr_period); [ -n "$gp" ] && echo " graceful-restart period $gp"
+	fi
+	me=$(g bgp.maxpath_ebgp); [ -n "$me" ] && echo " maximum-paths $me"
+	mi=$(g bgp.maxpath_ibgp); [ -n "$mi" ] && echo " maximum-paths ibgp $mi"
+
+	ka=$(g bgp.keepalive); ht=$(g bgp.holdtime)
+	for sid in $(secids bgp_neighbor); do
+		n=$(uci -q get "frr.$sid.address"); r=$(uci -q get "frr.$sid.remote_as")
 		[ -n "$n" ] && [ -n "$r" ] || continue
 		echo " neighbor $n remote-as $r"
-		echo " neighbor $n timers $(g bgp.keepalive) $(g bgp.holdtime)"
-		d=$(uci -q get frr.$sid.description); [ -n "$d" ] && echo " neighbor $n description $d"
-		p=$(uci -q get frr.$sid.password);     [ -n "$p" ] && echo " neighbor $n password $p"
-		u=$(uci -q get frr.$sid.update_source); [ -n "$u" ] && echo " neighbor $n update-source $u"
-		m=$(uci -q get frr.$sid.ebgp_multihop); [ -n "$m" ] && echo " neighbor $n ebgp-multihop $m"
+		# FRR 10.x moved keepalive/holdtime from global `timers` to per-neighbor
+		[ -n "$ka$ht" ] && echo " neighbor $n timers ${ka:-60} ${ht:-180}"
+		d=$(uci -q get "frr.$sid.description"); [ -n "$d" ] && echo " neighbor $n description $d"
+		p=$(uci -q get "frr.$sid.password");      [ -n "$p" ] && echo " neighbor $n password $p"
+		u=$(uci -q get "frr.$sid.update_source"); [ -n "$u" ] && echo " neighbor $n update-source $u"
+		m=$(uci -q get "frr.$sid.ebgp_multihop"); [ -n "$m" ] && echo " neighbor $n ebgp-multihop $m"
 	done
 	echo " address-family ipv4 unicast"
 	for sid in $(secids bgp_neighbor); do
-		n=$(uci -q get frr.$sid.address)
+		n=$(uci -q get "frr.$sid.address")
 		case $n in *:*) continue;; esac
-		[ "$(uci -q get frr.$sid.activate)" = 1 ] && echo "  neighbor $n activate"
-		r=$(uci -q get frr.$sid.route_map_in);  [ -n "$r" ] && echo "  neighbor $n route-map $r in"
-		r=$(uci -q get frr.$sid.route_map_out); [ -n "$r" ] && echo "  neighbor $n route-map $r out"
+		[ -n "$n" ] || continue
+		[ "$(uci -q get "frr.$sid.activate")" = 1 ] && echo "  neighbor $n activate"
+		r=$(uci -q get "frr.$sid.route_map_in");  [ -n "$r" ] && echo "  neighbor $n route-map $r in"
+		r=$(uci -q get "frr.$sid.route_map_out"); [ -n "$r" ] && echo "  neighbor $n route-map $r out"
 	done
 	gl bgp.network4 | while read -r e; do [ -n "$e" ] && echo " network $e"; done
 	gl bgp.redistribute4 | while read -r e; do [ -n "$e" ] && echo " $(redir "$e")"; done
@@ -113,9 +237,9 @@ router bgp $(g bgp.as)
 	echo " exit-address-family
  address-family ipv6 unicast"
 	for sid in $(secids bgp_neighbor); do
-		n=$(uci -q get frr.$sid.address)
+		n=$(uci -q get "frr.$sid.address")
 		case $n in *:*) ;; *) continue;; esac
-		[ "$(uci -q get frr.$sid.activate)" = 1 ] && echo "  neighbor $n activate"
+		[ "$(uci -q get "frr.$sid.activate")" = 1 ] && echo "  neighbor $n activate"
 	done
 	gl bgp.network6 | while read -r e; do [ -n "$e" ] && echo " network $e"; done
 	gl bgp.redistribute6 | while read -r e; do [ -n "$e" ] && echo " $(redir "$e")"; done
@@ -124,11 +248,11 @@ router bgp $(g bgp.as)
 }
 gen_agg() { # $1 = 4|6
 	for sid in $(secids bgp_aggregate); do
-		[ "$(uci -q get frr.$sid.family)" = "$1" ] || continue
-		p=$(uci -q get frr.$sid.prefix); [ -n "$p" ] || continue
+		[ "$(uci -q get "frr.$sid.family")" = "$1" ] || continue
+		p=$(uci -q get "frr.$sid.prefix"); [ -n "$p" ] || continue
 		o=" aggregate-address $p"
-		[ "$(uci -q get frr.$sid.as_set)" = 1 ] && o="$o as-set"
-		[ "$(uci -q get frr.$sid.summary_only)" = 1 ] && o="$o summary-only"
+		[ "$(uci -q get "frr.$sid.as_set")" = 1 ] && o="$o as-set"
+		[ "$(uci -q get "frr.$sid.summary_only")" = 1 ] && o="$o summary-only"
 		echo "$o"
 	done
 }
@@ -136,37 +260,39 @@ gen_agg() { # $1 = 4|6
 gen_ospf() {
 	echo "!
 router ospf"
-	[ -n "$(g ospf.router_id)" ] && echo " router-id $(g ospf.router_id)"
-	echo " timers throttle spf $(g ospf.spf_delay) $(g ospf.spf_hold) $(g ospf.spf_max)"
-	d=""
-	[ -n "$(g ospf.distance_intra)" ] && d="$d intra-area $(g ospf.distance_intra)"
-	[ -n "$(g ospf.distance_inter)" ] && d="$d inter-area $(g ospf.distance_inter)"
-	[ -n "$(g ospf.distance_external)" ] && d="$d external $(g ospf.distance_external)"
-	[ -n "$d" ] && echo " distance ospf$d"
+	rid=$(g ospf.router_id); [ -n "$rid" ] && echo " router-id $rid"
+	s1=$(g ospf.spf_delay); s2=$(g ospf.spf_hold); s3=$(g ospf.spf_max)
+	[ -n "$s1$s2$s3" ] && echo " timers throttle spf ${s1:-200} ${s2:-1000} ${s3:-5000}"
+	dd=""
+	[ -n "$(g ospf.distance_intra)" ] && dd="$dd intra-area $(g ospf.distance_intra)"
+	[ -n "$(g ospf.distance_inter)" ] && dd="$dd inter-area $(g ospf.distance_inter)"
+	[ -n "$(g ospf.distance_external)" ] && dd="$dd external $(g ospf.distance_external)"
+	[ -n "$dd" ] && echo " distance ospf$dd"
 	on ospf.rfc1583 && echo " compatible rfc1583"
-	[ -n "$(g ospf.maxpath)" ] && echo " maximum-paths $(g ospf.maxpath)"
+	mp=$(g ospf.maxpath); [ -n "$mp" ] && echo " maximum-paths $mp"
 	for sid in $(secids ospf_interface); do
-		[ "$(uci -q get frr.$sid.passive)" = 1 ] && { i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] && echo " passive-interface $i"; }
+		[ "$(uci -q get "frr.$sid.passive")" = 1 ] && { i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] && echo " passive-interface $i"; }
 	done
 	gl ospf.redistribute | while read -r e; do [ -n "$e" ] && echo " $(redir "$e")"; done
-	[ "$(g ospf.default_originate)" = 1 ] && {
+	if [ "$(g ospf.default_originate)" = 1 ]; then
 		o=" default-information originate"
 		[ "$(g ospf.always)" = 1 ] && o="$o always"
 		[ -n "$(g ospf.default_metric)" ] && o="$o metric $(g ospf.default_metric)"
 		echo "$o"
-	}
+	fi
 	for sid in $(secids ospf_area); do
-		a=$(uci -q get frr.$sid.area); [ -n "$a" ] || continue
-		t=$(uci -q get frr.$sid.type)
+		a=$(uci -q get "frr.$sid.area"); [ -n "$a" ] || continue
+		t=$(uci -q get "frr.$sid.type")
+		ns=""; [ "$(uci -q get "frr.$sid.no_summary")" = 1 ] && ns=" no-summary"
 		case "$t" in
-		stub) echo " area $a stub$([ "$(uci -q get frr.$sid.no_summary)" = 1 ] && echo ' no-summary')" ;;
-		nssa) echo " area $a nssa$([ "$(uci -q get frr.$sid.no_summary)" = 1 ] && echo ' no-summary')" ;;
+		stub) echo " area $a stub$ns" ;;
+		nssa) echo " area $a nssa$ns" ;;
 		esac
-		v=$(uci -q get frr.$sid.virtual_link); [ -n "$v" ] && echo " area $a virtual-link $v"
+		v=$(uci -q get "frr.$sid.virtual_link"); [ -n "$v" ] && echo " area $a virtual-link $v"
 	done
 	for sid in $(secids ospf_network); do
-		c=$(uci -q get frr.$sid.cidr); [ -n "$c" ] || continue
-		echo " network $c area $(uci -q get frr.$sid.area)"
+		c=$(uci -q get "frr.$sid.cidr"); [ -n "$c" ] || continue
+		echo " network $c area $(uci -q get "frr.$sid.area")"
 	done
 }
 
@@ -182,8 +308,13 @@ gen_rip() { # $1 = rip|ripng
 	p=$1
 	echo "!
 router $p"
-	[ "$p" = rip ] && echo " version $(g rip.version)"
-	[ -n "$(g $p.distance)" ] && echo " distance $(g $p.distance)"
+	if [ "$p" = rip ]; then
+		v=$(g rip.version); [ -n "$v" ] && echo " version $v"
+	fi
+	# ripngd 没有 distance 命令（实测 10.6.1：`router ripng` + `distance 120` → Unknown command），
+	# 而出厂 UCI 里 ripng.distance 就带 120——不 gate 住就会写出非法行，害得整份 frr.conf 被所有
+	# 守护进程拒绝（processing failure）。ripd 有 distance，照常输出。
+	[ "$p" = rip ] && [ -n "$(g rip.distance)" ] && echo " distance $(g rip.distance)"
 	[ "$p" = rip ] && [ -n "$(g rip.default_metric)" ] && echo " default-metric $(g rip.default_metric)"
 	u=$(g $p.update_timer); t=$(g $p.timeout_timer); f=$(g $p.flush_timer)
 	[ -n "$u$t$f" ] && echo " timers basic ${u:-30} ${t:-180} ${f:-120}"
@@ -192,10 +323,31 @@ router $p"
 	[ "$p" = rip ] && gl rip.neighbor | while read -r e; do [ -n "$e" ] && echo " neighbor $e"; done
 	# passive interfaces belong to the router node, not the interface block
 	[ "$p" = rip ] && for sid in $(secids rip_interface); do
-		[ "$(uci -q get frr.$sid.passive)" = 1 ] && { i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] && echo " passive-interface $i"; }
+		[ "$(uci -q get "frr.$sid.passive")" = 1 ] && { i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] && echo " passive-interface $i"; }
 	done
 	gl $p.redistribute | while read -r e; do [ -n "$e" ] && echo " $(redir "$e")"; done
 	[ "$(g $p.default_originate)" = 1 ] && echo " default-information originate"
+}
+
+# RIP MD5 needs `ip rip authentication key-chain NAME` plus a key chain holding
+# the secret; the UI only collects a password, so the chain name is derived from
+# the interface here (top level, once per distinct name).
+gen_rip_keychains() {
+	[ "$(g rip.enabled)" = 1 ] || return 0
+	hasbin ripd || return 0
+	emitted=" "
+	for sid in $(secids rip_interface); do
+		[ "$(uci -q get "frr.$sid.auth_mode")" = md5 ] || continue
+		i=$(uci -q get "frr.$sid.ifname"); k=$(uci -q get "frr.$sid.auth_key")
+		[ -n "$i" ] && [ -n "$k" ] || continue
+		cn=$(ripkey "$i")
+		case "$emitted" in *" $cn "*) continue;; esac
+		emitted="$emitted$cn "
+		echo "!
+key chain $cn
+ key 1
+  key-string $k"
+	done
 }
 
 # Segment-Routing (IS-IS part): `segment-routing ...` lines inside router isis.
@@ -209,15 +361,15 @@ gen_sr_isis() {
 	fi
 	[ -n "$(g sr.node_msd)" ] && echo " segment-routing node-msd $(g sr.node_msd)"
 	for sid in $(secids sr_prefix); do
-		p=$(uci -q get frr.$sid.prefix); [ -n "$p" ] || continue
-		t=$(uci -q get frr.$sid.sid_type); v=$(uci -q get frr.$sid.sid_value)
+		p=$(uci -q get "frr.$sid.prefix"); [ -n "$p" ] || continue
+		t=$(uci -q get "frr.$sid.sid_type"); v=$(uci -q get "frr.$sid.sid_value")
 		[ -n "$t" ] && [ -n "$v" ] || continue
 		l=" segment-routing prefix $p"
-		alg=$(uci -q get frr.$sid.algorithm); [ -n "$alg" ] && l="$l algorithm $alg"
+		alg=$(uci -q get "frr.$sid.algorithm"); [ -n "$alg" ] && l="$l algorithm $alg"
 		l="$l $t $v"
-		[ "$(uci -q get frr.$sid.explicit_null)" = 1 ] && l="$l explicit-null"
-		[ "$(uci -q get frr.$sid.no_php_flag)" = 1 ] && l="$l no-php-flag"
-		[ "$(uci -q get frr.$sid.n_flag_clear)" = 1 ] && l="$l n-flag-clear"
+		[ "$(uci -q get "frr.$sid.explicit_null")" = 1 ] && l="$l explicit-null"
+		[ "$(uci -q get "frr.$sid.no_php_flag")" = 1 ] && l="$l no-php-flag"
+		[ "$(uci -q get "frr.$sid.n_flag_clear")" = 1 ] && l="$l n-flag-clear"
 		echo "$l"
 	done
 }
@@ -232,17 +384,17 @@ segment-routing
   mpls-te on"
 	imp=$(g sr.ted_import); [ -n "$imp" ] && echo "  mpls-te import $imp"
 	for sl in $(secids sr_seglist); do
-		n=$(uci -q get frr.$sl.name); [ -n "$n" ] || continue
+		n=$(uci -q get "frr.$sl.name"); [ -n "$n" ] || continue
 		echo "  segment-list $n"
 		uci -q show "frr.$sl.entry" 2>/dev/null | sed -E "s/^[^=]+=//; s/ ?'([^']*)'/\n\1/g" | sed '/^[[:space:]]*$/d' | sed 's/^/   /'
 		echo "  !"
 	done
 	for po in $(secids sr_policy); do
-		c=$(uci -q get frr.$po.color); e=$(uci -q get frr.$po.endpoint)
+		c=$(uci -q get "frr.$po.color"); e=$(uci -q get "frr.$po.endpoint")
 		[ -n "$c" ] && [ -n "$e" ] || continue
 		echo "  policy color $c endpoint $e"
-		nm=$(uci -q get frr.$po.name); [ -n "$nm" ] && echo "   name $nm"
-		bs=$(uci -q get frr.$po.binding_sid); [ -n "$bs" ] && echo "   binding-sid $bs"
+		nm=$(uci -q get "frr.$po.name"); [ -n "$nm" ] && echo "   name $nm"
+		bs=$(uci -q get "frr.$po.binding_sid"); [ -n "$bs" ] && echo "   binding-sid $bs"
 		uci -q show "frr.$po.candidate" 2>/dev/null | sed -E "s/^[^=]+=//; s/ ?'([^']*)'/\n\1/g" | sed '/^[[:space:]]*$/d' | sed 's/^/   /'
 		echo "  !"
 	done
@@ -250,8 +402,9 @@ segment-routing
 }
 
 gen_isis() {
+	nm=$(g isis.name); [ -n "$nm" ] || return 0
 	echo "!
-router isis $(g isis.name)"
+router isis $nm"
 	gl isis.net | while read -r e; do [ -n "$e" ] && echo " net $e"; done
 	[ -n "$(g isis.is_type)" ] && echo " is-type $(g isis.is_type)"
 	[ -n "$(g isis.metric_style)" ] && echo " metric-style $(g isis.metric_style)"
@@ -260,10 +413,13 @@ router isis $(g isis.name)"
 }
 
 gen_eigrp() {
+	nm=$(g eigrp.name); [ -n "$nm" ] || return 0
 	echo "!
-router eigrp $(g eigrp.name)"
+router eigrp $nm"
 	gl eigrp.network | while read -r e; do [ -n "$e" ] && echo " network $e"; done
 	gl eigrp.passive_interface | while read -r e; do [ -n "$e" ] && echo " passive-interface $e"; done
+	# 度量值用逗号写五元组（见 redir()），EIGRP 的 metric 不像 OSPF/RIP 那样是单值
+	gl eigrp.redistribute | while read -r e; do [ -n "$e" ] && echo " $(redir "$e")"; done
 	[ -n "$(g eigrp.distance)" ] && echo " distance $(g eigrp.distance)"
 	[ -n "$(g eigrp.variance)" ] && echo " variance $(g eigrp.variance)"
 }
@@ -292,8 +448,8 @@ router $1"
 
 gen_ldp() {
 	echo "!
-mpls ldp
- router-id $(g ldp.router_id)"
+mpls ldp"
+	rid=$(g ldp.router_id); [ -n "$rid" ] && echo " router-id $rid"
 	ta=$(g ldp.transport_address)
 	if [ -n "$ta" ]; then
 		echo " address-family ipv4"
@@ -305,30 +461,31 @@ mpls ldp
 
 gen_vrrp() {
 	for sid in $(secids vrrp); do
-		i=$(uci -q get frr.$sid.ifname); v=$(uci -q get frr.$sid.vrid)
+		i=$(uci -q get "frr.$sid.ifname"); v=$(uci -q get "frr.$sid.vrid")
 		[ -n "$i" ] && [ -n "$v" ] || continue
 		echo "!
 interface $i"
-		[ "$(uci -q get frr.$sid.version)" = 3 ] && echo " vrrp $v version 3"
-		echo " vrrp $v priority $(uci -q get frr.$sid.priority)"
-		a=$(uci -q get frr.$sid.addr); [ -n "$a" ] && echo " vrrp $v ip $a"
-		ai=$(uci -q get frr.$sid.advertise_interval); [ -n "$ai" ] && echo " vrrp $v advertisement-interval $ai"
-		[ "$(uci -q get frr.$sid.preempt)" = 1 ] && echo " vrrp $v preempt"
-		[ "$(uci -q get frr.$sid.shutdown)" = 1 ] && echo " vrrp $v shutdown"
+		[ "$(uci -q get "frr.$sid.version")" = 3 ] && echo " vrrp $v version 3"
+		pr=$(uci -q get "frr.$sid.priority")
+		if [ -n "$pr" ]; then echo " vrrp $v priority $pr"; else echo " vrrp $v"; fi
+		a=$(uci -q get "frr.$sid.addr"); [ -n "$a" ] && echo " vrrp $v ip $a"
+		ai=$(uci -q get "frr.$sid.advertise_interval"); [ -n "$ai" ] && echo " vrrp $v advertisement-interval $ai"
+		[ "$(uci -q get "frr.$sid.preempt")" = 1 ] && echo " vrrp $v preempt"
+		[ "$(uci -q get "frr.$sid.shutdown")" = 1 ] && echo " vrrp $v shutdown"
 	done
 }
 
 gen_bfd() {
 	for sid in $(secids bfd); do
-		p=$(uci -q get frr.$sid.peer); [ -n "$p" ] || continue
+		p=$(uci -q get "frr.$sid.peer"); [ -n "$p" ] || continue
 		echo "!
 peer $p"
-		l=$(uci -q get frr.$sid.localaddr); [ -n "$l" ] && echo " local-address $l"
-		ifc=$(uci -q get frr.$sid.interface); [ -n "$ifc" ] && echo " interface $ifc"
-		m=$(uci -q get frr.$sid.multiplier); [ -n "$m" ] && echo " detect multiplier $m"
-		tx=$(uci -q get frr.$sid.min_tx); [ -n "$tx" ] && echo " desired min tx interval $tx"
-		rx=$(uci -q get frr.$sid.min_rx); [ -n "$rx" ] && echo " required min rx interval $rx"
-		[ "$(uci -q get frr.$sid.enabled)" = 0 ] && echo " shutdown"
+		l=$(uci -q get "frr.$sid.localaddr"); [ -n "$l" ] && echo " local-address $l"
+		ifc=$(uci -q get "frr.$sid.interface"); [ -n "$ifc" ] && echo " interface $ifc"
+		m=$(uci -q get "frr.$sid.multiplier"); [ -n "$m" ] && echo " detect multiplier $m"
+		tx=$(uci -q get "frr.$sid.min_tx"); [ -n "$tx" ] && echo " desired min tx interval $tx"
+		rx=$(uci -q get "frr.$sid.min_rx"); [ -n "$rx" ] && echo " required min rx interval $rx"
+		[ "$(uci -q get "frr.$sid.enabled")" = 0 ] && echo " shutdown"
 	done
 }
 
@@ -336,7 +493,7 @@ peer $p"
 # lines is a uci list; each element is one config line (leading spaces = indent preserved).
 gen_raw() {
 	for sid in $(secids raw); do
-		[ "$(uci -q get frr.$sid.enabled)" = 1 ] || continue
+		[ "$(uci -q get "frr.$sid.enabled")" = 1 ] || continue
 		echo "!"
 		uci -q show "frr.$sid.lines" 2>/dev/null | sed -E "s/^[^=]+=//; s/ ?'([^']*)'/\n\1/g" | sed '/^[[:space:]]*$/d'
 	done
@@ -344,59 +501,60 @@ gen_raw() {
 
 gen_ifaces() {
 	on ospf.enabled && hasbin ospfd && for sid in $(secids ospf_interface); do
-		i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] || continue
+		i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] || continue
 		body=""
-		c=$(uci -q get frr.$sid.cost);          [ -n "$c" ] && body="$body
+		c=$(uci -q get "frr.$sid.cost");          [ -n "$c" ] && body="$body
  ip ospf cost $c"
-		p=$(uci -q get frr.$sid.priority);      [ -n "$p" ] && body="$body
+		p=$(uci -q get "frr.$sid.priority");      [ -n "$p" ] && body="$body
  ip ospf priority $p"
-		nt=$(uci -q get frr.$sid.network_type); [ -n "$nt" ] && body="$body
+		nt=$(uci -q get "frr.$sid.network_type"); [ -n "$nt" ] && body="$body
  ip ospf network $nt"
-		case "$(uci -q get frr.$sid.auth)" in
-		simple) body="$body
+		ak=$(uci -q get "frr.$sid.auth_key")
+		case "$(uci -q get "frr.$sid.auth")" in
+		simple) [ -n "$ak" ] && body="$body
  ip ospf authentication
- ip ospf authentication-key $(uci -q get frr.$sid.auth_key)" ;;
-		md5) body="$body
+ ip ospf authentication-key $ak" ;;
+		md5) [ -n "$ak" ] && body="$body
  ip ospf authentication message-digest
- ip ospf message-digest-key 1 md5 $(uci -q get frr.$sid.auth_key)" ;;
+ ip ospf message-digest-key 1 md5 $ak" ;;
 		esac
-		[ -n "$body" ] && printf '!
-interface %s%s\n' "$i" "$body"
+		[ -n "$body" ] && printf '!\ninterface %s%s\n' "$i" "$body"
 	done
 	on rip.enabled && hasbin ripd && for sid in $(secids rip_interface); do
-		i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] || continue
-		k=$(uci -q get frr.$sid.auth_key)
-		case "$(uci -q get frr.$sid.auth_mode)" in
+		i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] || continue
+		k=$(uci -q get "frr.$sid.auth_key")
+		case "$(uci -q get "frr.$sid.auth_mode")" in
 		text) [ -n "$k" ] && echo "!
 interface $i
  ip rip authentication mode text
  ip rip authentication text-password $k" ;;
-		md5) echo "!
+		md5) [ -n "$k" ] || continue
+		     echo "!
 interface $i
- ip rip authentication mode md5" ;;
+ ip rip authentication mode md5
+ ip rip authentication key-chain $(ripkey "$i")" ;;
 		esac
 	done
 	on isis.enabled && hasbin isisd && for sid in $(secids isis_interface); do
-		i=$(uci -q get frr.$sid.ifname); a=$(uci -q get frr.$sid.area_tag); [ -n "$i" ] && [ -n "$a" ] || continue
+		i=$(uci -q get "frr.$sid.ifname"); a=$(uci -q get "frr.$sid.area_tag"); [ -n "$i" ] && [ -n "$a" ] || continue
 		echo "!
 interface $i
  ip router isis $a"
-		[ "$(uci -q get frr.$sid.p2p)" = 1 ] && echo " isis network point-to-point"
-		ct=$(uci -q get frr.$sid.circuit_type); [ -n "$ct" ] && echo " isis circuit-type $ct"
+		[ "$(uci -q get "frr.$sid.p2p")" = 1 ] && echo " isis network point-to-point"
+		ct=$(uci -q get "frr.$sid.circuit_type"); [ -n "$ct" ] && echo " isis circuit-type $ct"
 	done
 	on pim.enabled && hasbin pimd && for sid in $(secids pim_interface); do
-		i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] || continue
+		i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] || continue
 		body=""
-		[ "$(uci -q get frr.$sid.pim)" = 1 ] && body="$body
+		[ "$(uci -q get "frr.$sid.pim")" = 1 ] && body="$body
  ip pim"
-		[ "$(uci -q get frr.$sid.igmp)" = 1 ] && body="$body
+		[ "$(uci -q get "frr.$sid.igmp")" = 1 ] && body="$body
  ip igmp"
-		[ -n "$body" ] && printf '!
-interface %s%s\n' "$i" "$body"
+		[ -n "$body" ] && printf '!\ninterface %s%s\n' "$i" "$body"
 	done
 	on babel.enabled && hasbin babeld && for sid in $(secids babel_interface); do
-		i=$(uci -q get frr.$sid.ifname); [ -n "$i" ] || continue
-		t=$(uci -q get frr.$sid.type); [ -n "$t" ] && echo "!
+		i=$(uci -q get "frr.$sid.ifname"); [ -n "$i" ] || continue
+		t=$(uci -q get "frr.$sid.type"); [ -n "$t" ] && echo "!
 interface $i
  babel $t"
 	done
@@ -404,12 +562,14 @@ interface $i
 
 render() {
 	echo "! generated by luci-app-frr from /etc/config/frr - do not edit"
-	echo "hostname $(g global.hostname)"
-	echo "log syslog $(g global.log_level)"
+	# hostname 留空 -> 系统主机名 -> OpenWrt；空的 hostname 会让 FRR 拒绝整份配置
+	h=$(g global.hostname); [ -n "$h" ] || h=$(uci -q get system.@system[0].hostname)
+	echo "hostname ${h:-OpenWrt}"
+	ll=$(g global.log_level); echo "log syslog ${ll:-informational}"
 	echo "service integrated-vtysh-config"
 	on bgp.enabled && hasbin bgpd && [ -n "$(g bgp.as)" ] && gen_bgp
 	on ospf.enabled && hasbin ospfd && gen_ospf
-	on ospf6.enabled && hasbin ospf6d && gen_ospf6
+	on ospf6.enabled && hasbin ospf6d && [ -n "$(g ospf6.router_id)" ] && gen_ospf6
 	on rip.enabled && hasbin ripd && gen_rip rip
 	on ripng.enabled && hasbin ripngd && gen_rip ripng
 	on isis.enabled && hasbin isisd && gen_isis
@@ -420,6 +580,7 @@ render() {
 	on ldp.enabled && hasbin ldpd && gen_ldp
 	on global.enabled && { on_any vrrp && hasbin vrrpd && gen_vrrp; on_any bfd && hasbin bfdd && gen_bfd; }
 	on sr.enabled && hasbin pathd && gen_sr_te
+	gen_rip_keychains
 	gen_raw
 	gen_ifaces
 	echo "!
@@ -440,24 +601,85 @@ esac
 
 tc=$(mktemp); td=$(mktemp)
 render >"$tc"; gen_daemons >"$td"
-changed=0
-cmp -s "$tc" "$FFCONF" || changed=1
-cmp -s "$td" "$DAEMONS" || changed=1
-if [ "$changed" = 1 ]; then
+conf_changed=0; cmp -s "$tc" "$FFCONF" || conf_changed=1
+file_changed=0; cmp -s "$td" "$DAEMONS" || file_changed=1
+
+# 守护进程"启用集合"里新增了谁、移除了谁。只看 =yes 的名单（避免注释/格式差异被
+# 当成变更），并且必须分清新增与移除——两者的下发方式完全不同，见文件末尾。
+old_yes=$(mktemp); new_yes=$(mktemp)
+yes_set "$DAEMONS" > "$old_yes" 2>/dev/null
+yes_set "$td"      > "$new_yes"
+added=$(grep -vxF -f "$old_yes" "$new_yes")
+removed=$(grep -vxF -f "$new_yes" "$old_yes")
+rm -f "$old_yes" "$new_yes"
+
+# 只在内容有变化时校验（内容没变说明现在的 running 配置就是这份，没必要再试解析）
+if [ "$conf_changed" = 1 ] && ! validate_conf "$tc"; then
+	echo "生成的 frr.conf 未通过 FRR 语法校验，**未写入**（避免整份配置被守护进程拒绝）：" >&2
+	grep -E "Unknown command|processing failure|Command incomplete|^%" "$LOG" 2>/dev/null | head -8 >&2
+	logger -t frr-uci-export "config validation failed: $(grep -m2 -E 'Unknown command|processing failure' "$LOG" 2>/dev/null | tr '\n' ' ')" 2>/dev/null
+	rm -f "$tc" "$td"
+	exit 1
+fi
+
+if [ "$conf_changed" = 1 ] || [ "$file_changed" = 1 ]; then
 	cat "$tc" > "$FFCONF"; chmod 0600 "$FFCONF"
 	cat "$td" > "$DAEMONS"; chmod 0644 "$DAEMONS"
 fi
 rm -f "$tc" "$td"
 
+# Secrets (BGP password, OSPF/RIP keys) sit in UCI in clear text and uci rewrites
+# the file 0644 on every commit, so tighten it again on the way out.
+chmod 0600 "$UCICONF" 2>/dev/null
+
 if ! on global.enabled; then
-	service frr stop </dev/null >/dev/null 2>&1
+	frr_running && svc stop >/dev/null 2>&1
 	exit 0
 fi
-[ "$changed" = 1 ] || exit 0
-# fds MUST be redirected: restart spawns watchfrr (a long-lived daemon) which
-# would otherwise inherit our stdout pipe; rpcd's file.exec waits for EOF on
-# that pipe and hangs forever (watchfrr never closes it). Same class of bug as
-# the frr-status watchdog.
-# ponytail: always restart — init's reload() races watchfrr restart with frr-reload and
-# can leave daemons dead (observed 10.4.1). Upgrade: vtysh-write + frr-reload when flaps matter.
-service frr restart </dev/null >/dev/null 2>&1
+
+if [ "$conf_changed" != 1 ] && [ "$file_changed" != 1 ]; then
+	# 生成物没变 ≠ 服务在跑：用户可能刚把「启用 FRR」勾回来（此时 daemons 内容与
+	# 上次完全相同，没有任何文件变化），或者守护进程中途挂过，而 watchfrr 不在时
+	# 没有任何东西会把它拉起来。按需补一次 start，否则会停在"界面显示已启用、实际没运行"。
+	frr_running && exit 0
+	svc start
+	exit $?
+fi
+
+# ---------------------------------------------------------------------------
+# 分级下发。依据 FRR 官方文档（docs.frrouting.org）：
+#   · frr-reload.py —— "attempts to update the configuration of **running daemons** …
+#     calculate the delta … execute the required sequence of vtysh commands"，即纯增量；
+#     但它**不写 /etc/frr/frr.conf、也不起停守护进程**（维护者 Donald Sharp 明确说过）。
+#   · Basic Setup → Reloading —— "applies the differential … **This includes starting
+#     daemons that were previously stopped**"，但 "**there is no way to stop or restart
+#     an individual daemon**"。
+# 所以：只改配置 -> 增量下发（一个守护进程都不动）；新增守护进程 -> reload（只拉起
+# 新的，其它不动）；移除守护进程 -> 只能 restart（没有单独停某个 daemon 的办法）。
+# 三种情况都会把 init 脚本的输出收进日志，且 fds 必须重定向：restart/reload 会拉起
+# watchfrr（常驻），若它继承了我们的 stdout 管道，rpcd 的 file.exec 等不到 EOF 会永久挂住。
+# ---------------------------------------------------------------------------
+if [ -n "$removed" ]; then
+	svc restart        # 停某个守护进程只能整体重启（文档：没有单停的办法）
+	exit $?
+fi
+
+if [ -n "$added" ]; then
+	# 新启用一个协议。init 的 reload 会重启 watchfrr 让它认新的 daemon 列表，
+	# 并把新守护进程拉起来；frrcommon.sh 注释明确：这**不会**重启其它已在跑的守护进程。
+	if svc reload; then
+		exit 0
+	fi
+	echo "reload 不可用或失败，退回 restart" >&2
+	svc restart
+	exit $?
+fi
+
+# 只有配置变化、守护进程集合没变：增量下发，守护进程一个都不动，不产生路由抖动。
+if reload_delta; then
+	exit 0
+fi
+# frr-reload.py 缺失（没装 frr-pythontools）或执行失败 -> 退回 restart
+echo "frr-reload.py 不可用或失败，退回 restart" >&2
+svc restart
+exit $?

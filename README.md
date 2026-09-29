@@ -38,6 +38,10 @@
 | BFD | `bfd`（多实例） | bfdd | `peer` 块（检测定时器/乘数） |
 | 其他协议 | `raw`（多段） | 任意 | 逐行透传 vtysh 配置 |
 
+> 未单独建模的协议（NHRP / PBR / FabricD）用「其他协议（原始配置）」逐行写命令，但**守护进程
+> 开关在「全局」标签页**（`frr.global.nhrpd` / `pbrd` / `fabricd`）——只写命令不开守护进程，
+> 那些行没人读。
+
 > 邻接 SID 说明：FRR 不支持手工指派邻接 SID，界面通过 Segment-List 的
 > `nai adjacency <邻接器> <下一跳>` 条目引用，与官方行为一致。
 
@@ -91,6 +95,18 @@ htdocs/luci-static/resources/...       -> /www/luci-static/resources/...
    并 `service frr restart`。
 4. 回到「全局」标签查看状态矩阵与路由表确认生效。
 
+> **「保存」和「保存并应用」的区别**（LuCI 原生语义，本应用刻意不改）：
+> - **保存**：只把改动暂存到 rpcd 会话，磁盘上的 `/etc/config/frr` 还没变——所以此时
+>   **不会**生成 frr.conf，界面会提示「配置已暂存但尚未写入 FRR」，右上角出现
+>   LuCI 的「未保存的配置」计数。这是刻意的：早期版本在这里自己调 `uci.apply`，
+>   把 LuCI 的 apply 抢掉，结果 apply 拿到空 delta 弹「没有待应用的更改」，
+>   而那个计数再也没人重置，会永久挂着一个幽灵数字。
+> - **保存并应用**：走 LuCI 完整的 apply 流程（含连接性变更的回滚保护），成功后
+>   LuCI 会在 `document` 上派发 `uci-applied`，本应用就在这个信号里去生成 `/etc/frr/*`
+>   并重载守护进程，计数由 LuCI 自己归零、页面自动刷新。
+> - **强制应用**：`apply_unchecked` 路径 LuCI 不派发事件，本应用改为等会话 delta
+>   清空后自己归零计数并生成配置。
+
 命令行等价操作（调试用）：
 
 ```sh
@@ -114,66 +130,26 @@ htdocs/luci-static/resources/
   frr.css                                 # 栏位加宽 / 表格撑满页面 / 列宽分配
   view/frr/api.js                         # apply/status/vtysh/ifaces + m.save() 挂钩
   view/frr/main.js                        # 单页标签式主界面（15 标签）
-po/
-  templates/luci-app-frr.pot              # 官方 i18n-scan.pl 生成的模板（新语言的起点）
-  zh_Hans/luci-app-frr.po                 # 简体中文（msgid=msgstr 恒等；改 msgstr 即出翻译）
-scripts/
-  test-export.sh                          # 生成器自检（stub uci，断言输出，ALL PASSED）
-  rexec.py                                # 编译机远程执行辅助（paramiko）
-research/                                 # 调研存档：openwrt/packages frr 打包、FRR 文档、
-                                          # 参考界面截图、CDP 端到端验证脚本
-DESIGN.md                                 # 软件设计稿（架构与决策记录）
+  po/
+    templates/luci-app-frr.pot              # i18n 模板（scripts/gen-pot.py 生成；官方 i18n-scan.pl 亦可）
+    zh_Hans/luci-app-frr.po                 # 简体中文（msgid=msgstr 恒等；改 msgstr 即出翻译）
+  scripts/
+    test-export.sh                          # 生成器自检（stub uci/service，断言输出，ALL PASSED）
+    gen-pot.py                              # 从源码重扫 .pot/.po（官方 i18n-scan.pl 的轻量替代）
+    rexec.py                                # 远程执行 / 传文件辅助（paramiko；联调用）
+  screenshots/                              # 真机界面截图
+  DESIGN.md                                 # 软件设计稿（架构与决策记录）
+  设计要点与踩坑记录.md                      # 设计要点与踩坑记录（开发者向的独立文档）
 ```
+
+> 调研存档（openwrt/packages 打包源码、FRR 文档副本、参考界面截图与 CDP 脚本）不随仓库分发，
+> 需要时向维护者索取。
+
 
 ## 设计要点与踩坑记录
 
-这些是实测（ImmortalWrt 25.12.1 / LuCI 26.187 / FRR 10.4.1）得出的硬约束，改动前必读：
-
-- **load() 里绝不能调 vtysh**。rpcd 是单线程的，vtysh 在守护进程 socket 半开时会无限挂起，
-  一个挂起的 `file.exec` 子进程会堵死所有 RPC（包括 uci.load），整页瘫痪。
-  对策：① `load()` 只做 `uci.load` + `/bin/ls /sys/class/net`（都永不挂）；
-  ② 状态数据由 `frr-status` 包装脚本采集，内部对每条 vtysh 用"后台 + 看门狗 kill"实现
-  3 秒硬超时（BusyBox 没有 `timeout` applet）；③ 看门狗子进程必须
-  `</dev/null >/dev/null` 脱钩——否则孤儿 `sleep` 占住 rpcd 的 stdout 管道，
-  `file.exec` 等不到 EOF，同样堵死 rpcd；④ 前端对 status 再套 12 秒 JS 竞速兜底；
-  ⑤ vtysh 全挂时按 `/var/run/frr/*.pid` 判定运行状态（PIDS 段）。
-- **rpcd `file.exec` 的 ACL 键是完整命令行**，形如 `"/usr/bin/vtysh -c *": ["exec"]`；
-  不匹配时返回 code 6（PERMISSION_DENIED），CLI 直接 ubus 调用则不受 ACL 限制——
-  排查时别被 CLI 测试结果误导。
-- **本机 LuCI form.js 没有 `onaftersave`**，保存挂钩用包装 `m.save()` 实现（api.js bindApply）。
-- **`uci.save()` 只暂存到 rpcd 会话内存 delta，不落盘**；落盘在 `uci.apply`。bindApply 里必须先 `uci.apply(0,false)` 再跑 frr-uci-export，否则生成器读到的是旧值（表现为界面改了但 daemons/frr.conf 不变）。
-- **`rpc.declare({...})` 返回函数，必须立即 `()` 调用**。
-- **视图模块返回值必须是 `L.Class.extend({})`**，裸 `class` 会被 require 校验拒绝。
-- **section 对象不支持 `.depends()`**（只有 option 支持）；本界面按用户要求不做隐藏式联动，
-  卡片常显。
-- **BGP 两个坑**：FRR 10.x `ebgp-requires-policy` 默认开启会静默丢弃全部 eBGP 更新，
-  生成器固定输出 `no bgp ebgp-requires-policy`；邻居 `activate` 需要
-  `bgp default ipv4-unicast` 才能按预期建会话。
-- **`service frr reload` 在 10.4.1 上与 watchfrr 竞争**可能杀死守护进程，
-  生成器一律 `restart`（脚本内有 ponytail 注释）。
-- **Windows 上编辑的 shell/JS 文件必须 LF 换行**，CRLF 会打断 shebang。
-- **material 主题把 input 包在额外 div 里**，CSS 用后代选择器（`.cbi-value-field input.cbi-input-text`），
-  `>` 子选择器不命中。
-
-## 测试
-
-```sh
-sh scripts/test-export.sh
-# stub uci + 假二进制，断言生成的 frr.conf/daemons 关键行，输出 == ALL PASSED ==
-```
-
-端到端回归（两台路由器组网，见 research/setup_neighbor.sh、research/verify.sh）：
-BGP/OSPF/RIP 三协议邻居建立与路由互学，`vtysh -b` 零错误。
-
-## 已知限制
-
-- 路由策略（route-map/prefix-list/access-list）未建模——用「其他协议（原始配置）」标签
-  逐行输入，或继续 vtysh。需要时再按协议补 section。
-- 状态展示为手动刷新（进页面时拉取一次）；需要自动轮询时在 fillStatus 加 setInterval 即可。
-- 中文为源语言：界面文案以中文为 msgid，`po/zh_Hans` 的 msgstr 与 msgid 相同（恒等映射）。
-  po2lmo 会跳过恒等条目，所以 zh-cn.lmo 只含真正被改译的条目——这是官方设计，
-  运行时未命中 lmo 的字符串回退显示 msgid（中文），UI 不受影响。
-  做其他语言：复制 `po/templates/luci-app-frr.pot` 为 `po/<BCP47>/luci-app-frr.po` 填 msgstr 即可。
+实现决策、每个协议的坑、真机排查手法与回归自检说明，已单独拆到
+[设计要点与踩坑记录.md](./设计要点与踩坑记录.md)。
 
 ## 许可
 

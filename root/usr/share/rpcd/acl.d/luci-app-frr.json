@@ -1,6 +1,6 @@
 {
 	"luci-app-frr": {
-		"description": "Grant access to FRR management",
+		"description": "授予 FRR 管理访问权限",
 		"read": {
 			"uci": ["frr"],
 			"ubus": {

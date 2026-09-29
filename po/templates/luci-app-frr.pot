@@ -1,1085 +1,1191 @@
 msgid ""
-msgstr "Content-Type: text/plain; charset=UTF-8"
+msgstr ""
+"Project-Id-Version: luci-app-frr 1.0.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-29 10:27+0800\n"
+"PO-Revision-Date: 2026-09-29 10:27+0800\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:203
+
+#: htdocs/luci-static/resources/view/frr/main.js:301
 msgid "0 表示关闭保持计时器；心跳时间应小于保持时间的 1/3。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:495
+#: htdocs/luci-static/resources/view/frr/main.js:422
+msgid "0-255，0 表示不参与选举。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:603
 msgid "1-16，可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:539
+#: htdocs/luci-static/resources/view/frr/main.js:647
 msgid "1-254，默认 100。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:509
+#: htdocs/luci-static/resources/view/frr/main.js:617
 msgid "128-255，可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:429
+#: htdocs/luci-static/resources/view/frr/main.js:532
 msgid "AS 号 / 命名"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:259
+#: htdocs/luci-static/resources/view/frr/main.js:358
 msgid "AS 路径集合"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:551
+#: htdocs/luci-static/resources/view/frr/main.js:659
 msgid "BFD"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:188
+#: htdocs/luci-static/resources/view/frr/main.js:285
 msgid "BGP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:247
+#: htdocs/luci-static/resources/view/frr/main.js:345
 msgid "BGP 聚合地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:230
+#: htdocs/luci-static/resources/view/frr/main.js:327
 msgid "BGP 邻居"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:440
+#: htdocs/luci-static/resources/view/frr/main.js:543
 msgid "Babel"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:522
+#: htdocs/luci-static/resources/view/frr/main.js:551
+msgid "Babel 接口"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:630
 msgid "Binding SID 标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:517
+#: htdocs/luci-static/resources/view/frr/main.js:625
 msgid "Color"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/api.js:86
-msgid "Configuration written to FRR and reloaded."
+#: htdocs/luci-static/resources/view/frr/main.js:422
+msgid "DR 优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:215
+#: htdocs/luci-static/resources/view/frr/main.js:312
 msgid "EBGP 最大路径数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:209
+#: htdocs/luci-static/resources/view/frr/main.js:306
 msgid "EBGP 路由管理距离"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:427
+#: htdocs/luci-static/resources/view/frr/main.js:530
 msgid "EIGRP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:519
+#: htdocs/luci-static/resources/view/frr/main.js:627
 msgid "Endpoint"
 msgstr ""
 
-#: potsrc/root/usr/share/luci/menu.d/luci-app-frr.json:5
+#: root/usr/share/luci/menu.d/luci-app-frr.json:5
 msgid "FRR 动态路由"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:156
+#: htdocs/luci-static/resources/view/frr/main.js:243
 msgid "FRR 动态路由套件"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:157
-msgid ""
-"FRR（FRRouting）是一套开源动态路由套件，包含 BGP、OSPF、RIP、IS-IS、EIGRP、"
-"Babel、PIM、LDP、VRRP、BFD 等主流路由协议的完整实现，兼容 Quagga 并遵循 IETF "
-"标准。本界面将配置统一写入 UCI，保存后自动生成 /etc/frr 配置并重载守护进程。"
-"详见"
+#: htdocs/luci-static/resources/view/frr/main.js:244
+msgid "FRR（FRRouting）是一套开源动态路由套件，包含 BGP、OSPF、RIP、IS-IS、EIGRP、Babel、PIM、LDP、VRRP、BFD 等主流路由协议的完整实现，兼容 Quagga 并遵循 IETF 标准。本界面将配置统一写入 UCI，保存后自动生成 /etc/frr 配置并重载守护进程。详见"
 msgstr ""
 
-#: potsrc/root/usr/share/rpcd/acl.d/luci-app-frr.json:3
-msgid "Grant access to FRR management"
-msgstr ""
-
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:217
+#: htdocs/luci-static/resources/view/frr/main.js:314
 msgid "IBGP 最大路径数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:211
+#: htdocs/luci-static/resources/view/frr/main.js:308
 msgid "IBGP 路由管理距离"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:191
+#: htdocs/luci-static/resources/view/frr/main.js:288
 msgid "IPv4 单播"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:463
+#: htdocs/luci-static/resources/view/frr/main.js:571
 msgid "IPv6"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:192
+#: htdocs/luci-static/resources/view/frr/main.js:289
 msgid "IPv6 单播"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:402
+#: htdocs/luci-static/resources/view/frr/main.js:503
 msgid "ISIS"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:418
+#: htdocs/luci-static/resources/view/frr/main.js:521
 msgid "ISIS 接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:470
+#: htdocs/luci-static/resources/view/frr/main.js:578
 msgid "LDP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:327
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:379
+#: htdocs/luci-static/resources/view/frr/main.js:428
+#: htdocs/luci-static/resources/view/frr/main.js:480
 msgid "MD5"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:409
+#: htdocs/luci-static/resources/view/frr/main.js:481
+msgid "MD5 下作为密钥链的 key-string，链名自动取 RIP-接口名。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:511
 msgid "NET 地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:305
+#: htdocs/luci-static/resources/view/frr/main.js:404
 msgid "NSSA"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:300
+#: htdocs/luci-static/resources/view/frr/main.js:399
 msgid "OSPF 区域"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:318
+#: htdocs/luci-static/resources/view/frr/main.js:417
 msgid "OSPF 接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:263
+#: htdocs/luci-static/resources/view/frr/main.js:362
 msgid "OSPFv2"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:334
+#: htdocs/luci-static/resources/view/frr/main.js:435
 msgid "OSPFv3"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:450
+#: htdocs/luci-static/resources/view/frr/main.js:437
+msgid "OSPFv3 必需；留空则不会生成 OSPFv3 配置。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:558
 msgid "PIM"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:456
+#: htdocs/luci-static/resources/view/frr/main.js:564
 msgid "PIM 接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:501
+#: htdocs/luci-static/resources/view/frr/main.js:609
 msgid "Prefix/Node SID"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:481
+#: htdocs/luci-static/resources/view/frr/main.js:589
 msgid "Prefix/Node Segment"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:282
+#: htdocs/luci-static/resources/view/frr/main.js:381
 msgid "RFC1583 兼容"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:343
+#: htdocs/luci-static/resources/view/frr/main.js:444
 msgid "RIP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:374
+#: htdocs/luci-static/resources/view/frr/main.js:475
 msgid "RIP 接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:385
+#: htdocs/luci-static/resources/view/frr/main.js:486
 msgid "RIPng（IPv6）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:454
+#: htdocs/luci-static/resources/view/frr/main.js:562
 msgid "RP 地址 (IPv4)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:466
+#: htdocs/luci-static/resources/view/frr/main.js:574
 msgid "RP 地址 (IPv6)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:507
+#: htdocs/luci-static/resources/view/frr/main.js:615
 msgid "SID 值"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:505
+#: htdocs/luci-static/resources/view/frr/main.js:613
 msgid "SID 类型"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:288
+#: htdocs/luci-static/resources/view/frr/main.js:387
 msgid "SPF 最大间隔（毫秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:284
+#: htdocs/luci-static/resources/view/frr/main.js:383
 msgid "SPF 计算延迟（毫秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:286
+#: htdocs/luci-static/resources/view/frr/main.js:385
 msgid "SPF 计算间隔（毫秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:515
+#: htdocs/luci-static/resources/view/frr/main.js:623
 msgid "SR-TE Policy"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:482
+#: htdocs/luci-static/resources/view/frr/main.js:590
 msgid "SR-TE 策略"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:486
+#: htdocs/luci-static/resources/view/frr/main.js:594
 msgid "SRGB 与 Prefix SID 随 IS-IS 进程下发；SR-TE 策略由 pathd 守护进程承载。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:489
+#: htdocs/luci-static/resources/view/frr/main.js:597
 msgid "SRGB 结束标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:487
+#: htdocs/luci-static/resources/view/frr/main.js:595
 msgid "SRGB 起始标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:483
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:527
+#: htdocs/luci-static/resources/view/frr/main.js:591
+#: htdocs/luci-static/resources/view/frr/main.js:635
 msgid "Segment-List"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:479
+#: htdocs/luci-static/resources/view/frr/main.js:587
 msgid "Segment-Routing"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:305
+#: htdocs/luci-static/resources/view/frr/main.js:404
 msgid "Stub"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:498
+#: htdocs/luci-static/resources/view/frr/main.js:606
 msgid "TED 导入来源"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:537
+#: htdocs/luci-static/resources/view/frr/main.js:645
 msgid "VRID"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:534
+#: htdocs/luci-static/resources/view/frr/main.js:642
 msgid "VRRP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:507
+#: htdocs/luci-static/resources/view/frr/main.js:615
 msgid "absolute：16-1048575；index：0-65535。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:433
+#: htdocs/luci-static/resources/view/frr/main.js:536
 msgid "default（全部接口）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/api.js:19
+#: htdocs/luci-static/resources/view/frr/api.js:21
 msgid "frr-uci-export failed: %s"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:487
+#: htdocs/luci-static/resources/view/frr/main.js:595
 msgid "global-block lower bound，16-1048575。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:489
+#: htdocs/luci-static/resources/view/frr/main.js:597
 msgid "global-block upper bound。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:491
+#: htdocs/luci-static/resources/view/frr/main.js:599
 msgid "local-block，可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:498
+#: htdocs/luci-static/resources/view/frr/main.js:606
 msgid "mpls-te import，可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:517
+#: htdocs/luci-static/resources/view/frr/main.js:625
 msgid "policy color，0-4294967295。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:521
+#: htdocs/luci-static/resources/view/frr/main.js:629
 msgid "policy name，可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:429
-msgid "router eigrp 后的名称或 AS 号。"
+#: htdocs/luci-static/resources/view/frr/main.js:532
+msgid "router eigrp 后的名称或 AS 号。留空则不会生成 EIGRP 配置。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:408
-msgid "router isis 后的名称。"
+#: htdocs/luci-static/resources/view/frr/main.js:510
+msgid "router isis 后的名称。留空则不会生成 IS-IS 配置。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:529
+#: htdocs/luci-static/resources/view/frr/main.js:637
 msgid "segment-list 名称。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:571
+#: htdocs/luci-static/resources/view/frr/main.js:170
+msgid "vtysh 未在超时内返回：FRR 可能未运行，或守护进程 socket 卡住。刷新页面重试。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:679
 msgid "vtysh 配置行"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:159
+#: htdocs/luci-static/resources/view/frr/main.js:246
 msgid "。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:511
+#: htdocs/luci-static/resources/view/frr/main.js:619
 msgid "上游节点以 explicit-null 替代 PHP。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:73
+#: htdocs/luci-static/resources/view/frr/main.js:149
 msgid "下一跳"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:306
+#: htdocs/luci-static/resources/view/frr/main.js:405
 msgid "不发送汇总"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:499
+#: htdocs/luci-static/resources/view/frr/main.js:607
 msgid "不导入"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:327
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:379
+#: htdocs/luci-static/resources/view/frr/main.js:428
+#: htdocs/luci-static/resources/view/frr/main.js:480
 msgid "不认证"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:165
+#: htdocs/luci-static/resources/view/frr/main.js:252
 msgid "主机名"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:513
+#: htdocs/luci-static/resources/view/frr/main.js:621
 msgid "仅 index 型 SID 有效。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:260
+#: htdocs/luci-static/resources/view/frr/main.js:359
 msgid "仅发布汇总"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:368
+#: htdocs/luci-static/resources/view/frr/main.js:456
 msgid "以单播方式向这些地址发送更新。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:539
+#: htdocs/luci-static/resources/view/frr/main.js:647
 msgid "优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:203
+#: htdocs/luci-static/resources/view/frr/main.js:301
 msgid "保持时间（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:524
+#: htdocs/luci-static/resources/view/frr/main.js:632
 msgid "候选路径"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:244
+#: htdocs/luci-static/resources/view/frr/main.js:342
 msgid "入站路由映射"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:163
+#: htdocs/luci-static/resources/view/frr/main.js:250
 msgid "全局"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:548
+#: htdocs/luci-static/resources/view/frr/main.js:656
 msgid "关闭"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:568
+#: htdocs/luci-static/resources/view/frr/main.js:676
 msgid "其他协议（原始配置）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:74
+#: htdocs/luci-static/resources/view/frr/main.js:150
 msgid "出接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:245
+#: htdocs/luci-static/resources/view/frr/main.js:343
 msgid "出站路由映射"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:503
+#: htdocs/luci-static/resources/view/frr/main.js:611
 msgid "前缀"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:174
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:179
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:184
+#: htdocs/luci-static/resources/view/frr/main.js:269
+#: htdocs/luci-static/resources/view/frr/main.js:274
+#: htdocs/luci-static/resources/view/frr/main.js:279
 msgid "加载中…"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:267
+#: htdocs/luci-static/resources/view/frr/main.js:364
 msgid "区域"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:302
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:314
+#: htdocs/luci-static/resources/view/frr/main.js:401
+#: htdocs/luci-static/resources/view/frr/main.js:413
 msgid "区域 ID"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:304
+#: htdocs/luci-static/resources/view/frr/main.js:403
 msgid "区域类型"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:69
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:115
+#: htdocs/luci-static/resources/view/frr/main.js:145
+#: htdocs/luci-static/resources/view/frr/main.js:203
 msgid "协议"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:177
+#: htdocs/luci-static/resources/view/frr/main.js:272
 msgid "协议状态"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:474
+#: htdocs/luci-static/resources/view/frr/main.js:582
 msgid "发现传输地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:17
+#: htdocs/luci-static/resources/view/frr/main.js:19
 msgid "取值范围：%d-%d"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:564
+#: htdocs/luci-static/resources/view/frr/main.js:672
 msgid "取消勾选则 shutdown。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:432
+#: htdocs/luci-static/resources/view/frr/main.js:341
+msgid "取消勾选可让该邻居不在地址族内激活（此时生成器会关闭 bgp default ipv4-unicast）。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:535
 msgid "只收不发，选择接口或 default（所有接口默认被动）。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:522
+#: htdocs/luci-static/resources/view/frr/main.js:630
 msgid "可选。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:521
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:529
+#: htdocs/luci-static/resources/view/frr/main.js:629
+#: htdocs/luci-static/resources/view/frr/main.js:637
 msgid "名称"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:564
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:570
+#: htdocs/luci-static/resources/view/frr/main.js:672
+#: htdocs/luci-static/resources/view/frr/main.js:678
 msgid "启用"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:196
+#: htdocs/luci-static/resources/view/frr/main.js:293
 msgid "启用 BGP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:441
+#: htdocs/luci-static/resources/view/frr/main.js:544
 msgid "启用 Babel"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:428
+#: htdocs/luci-static/resources/view/frr/main.js:531
 msgid "启用 EIGRP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:164
+#: htdocs/luci-static/resources/view/frr/main.js:251
 msgid "启用 FRR"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:460
+#: htdocs/luci-static/resources/view/frr/main.js:568
 msgid "启用 IGMP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:407
+#: htdocs/luci-static/resources/view/frr/main.js:509
 msgid "启用 ISIS"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:471
+#: htdocs/luci-static/resources/view/frr/main.js:579
 msgid "启用 LDP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:271
+#: htdocs/luci-static/resources/view/frr/main.js:262
+msgid "启用 NHRP 守护进程 (nhrpd)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:369
 msgid "启用 OSPFv2"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:335
+#: htdocs/luci-static/resources/view/frr/main.js:436
 msgid "启用 OSPFv3"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:459
+#: htdocs/luci-static/resources/view/frr/main.js:265
+msgid "启用 OpenFabric 守护进程 (fabricd)"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:567
 msgid "启用 PIM"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:453
+#: htdocs/luci-static/resources/view/frr/main.js:561
 msgid "启用 PIM (IPv4)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:465
+#: htdocs/luci-static/resources/view/frr/main.js:573
 msgid "启用 PIM (IPv6)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:349
+#: htdocs/luci-static/resources/view/frr/main.js:450
 msgid "启用 RIP"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:386
+#: htdocs/luci-static/resources/view/frr/main.js:487
 msgid "启用 RIPng"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:497
+#: htdocs/luci-static/resources/view/frr/main.js:605
 msgid "启用 SR-TE (pathd)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:485
+#: htdocs/luci-static/resources/view/frr/main.js:593
 msgid "启用 Segment-Routing"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:442
-msgid "在指定接口启用 Babel。"
+#: htdocs/luci-static/resources/view/frr/main.js:264
+msgid "启用策略路由守护进程 (pbrd)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:421
+#: htdocs/luci-static/resources/view/frr/main.js:545
+msgid "在指定接口启用 Babel（router babel 下的 network）。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:524
 msgid "在此接口启用 ISIS（ip router isis）。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:476
+#: htdocs/luci-static/resources/view/frr/main.js:584
 msgid "在该接口启用 LDP 发现。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:250
+#: htdocs/luci-static/resources/view/frr/main.js:348
 msgid "地址族"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:274
+#: htdocs/luci-static/resources/view/frr/main.js:373
 msgid "域内优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:276
+#: htdocs/luci-static/resources/view/frr/main.js:375
 msgid "域间优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:189
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:264
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:344
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:403
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:451
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:480
+#: htdocs/luci-static/resources/view/frr/main.js:286
+#: htdocs/luci-static/resources/view/frr/main.js:363
+#: htdocs/luci-static/resources/view/frr/main.js:445
+#: htdocs/luci-static/resources/view/frr/main.js:504
+#: htdocs/luci-static/resources/view/frr/main.js:559
+#: htdocs/luci-static/resources/view/frr/main.js:588
 msgid "基本配置"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:278
+#: htdocs/luci-static/resources/view/frr/main.js:206
+msgid "备注"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:377
 msgid "外部优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:361
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:391
+#: htdocs/luci-static/resources/view/frr/main.js:470
+#: htdocs/luci-static/resources/view/frr/main.js:492
 msgid "失效时间（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:503
+#: htdocs/luci-static/resources/view/frr/main.js:611
 msgid "如 10.0.0.1/32"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:312
+#: htdocs/luci-static/resources/view/frr/main.js:411
 msgid "如 192.168.1.0/24"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:117
+#: htdocs/luci-static/resources/view/frr/main.js:205
 msgid "守护进程"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:265
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:345
-msgid "定时器"
-msgstr ""
-
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:220
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:224
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:268
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:310
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:312
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:366
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:430
+#: htdocs/luci-static/resources/view/frr/main.js:317
+#: htdocs/luci-static/resources/view/frr/main.js:321
+#: htdocs/luci-static/resources/view/frr/main.js:365
+#: htdocs/luci-static/resources/view/frr/main.js:409
+#: htdocs/luci-static/resources/view/frr/main.js:411
+#: htdocs/luci-static/resources/view/frr/main.js:454
+#: htdocs/luci-static/resources/view/frr/main.js:533
 msgid "宣告网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:395
+#: htdocs/luci-static/resources/view/frr/main.js:496
 msgid "宣告网段（IPv6）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:238
+#: htdocs/luci-static/resources/view/frr/main.js:335
 msgid "密码（MD5）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:553
+#: htdocs/luci-static/resources/view/frr/main.js:661
 msgid "对端地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:107
+#: htdocs/luci-static/resources/view/frr/main.js:194
 msgid "已启用"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:205
+#: htdocs/luci-static/resources/view/frr/main.js:303
 msgid "平滑重启"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:206
+#: htdocs/luci-static/resources/view/frr/main.js:304
 msgid "平滑重启周期（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:72
+#: htdocs/luci-static/resources/view/frr/main.js:148
 msgid "度量"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:412
+#: htdocs/luci-static/resources/view/frr/main.js:515
 msgid "度量风格"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:321
+#: htdocs/luci-static/resources/view/frr/main.js:420
 msgid "开销"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:201
+#: htdocs/luci-static/resources/view/frr/main.js:299
 msgid "心跳包间隔（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:294
+#: htdocs/luci-static/resources/view/frr/main.js:393
 msgid "总是"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:340
+#: htdocs/luci-static/resources/view/frr/main.js:441
 msgid "总是通告默认路由"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:547
+#: htdocs/luci-static/resources/view/frr/main.js:655
 msgid "抢占"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:143
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:269
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:347
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:405
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:442
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:452
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:476
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:557
+#: root/usr/share/rpcd/acl.d/luci-app-frr.json:3
+msgid "授予 FRR 管理访问权限"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:232
+#: htdocs/luci-static/resources/view/frr/main.js:366
+#: htdocs/luci-static/resources/view/frr/main.js:447
+#: htdocs/luci-static/resources/view/frr/main.js:505
+#: htdocs/luci-static/resources/view/frr/main.js:545
+#: htdocs/luci-static/resources/view/frr/main.js:560
+#: htdocs/luci-static/resources/view/frr/main.js:584
+#: htdocs/luci-static/resources/view/frr/main.js:665
 msgid "接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:237
+#: htdocs/luci-static/resources/view/frr/main.js:554
+msgid "接口类型"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:334
 msgid "描述"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:200
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:273
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:308
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:337
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:369
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:455
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:473
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:475
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:542
+#: htdocs/luci-static/resources/view/frr/main.js:297
+#: htdocs/luci-static/resources/view/frr/main.js:371
+#: htdocs/luci-static/resources/view/frr/main.js:407
+#: htdocs/luci-static/resources/view/frr/main.js:438
+#: htdocs/luci-static/resources/view/frr/main.js:457
+#: htdocs/luci-static/resources/view/frr/main.js:563
+#: htdocs/luci-static/resources/view/frr/main.js:581
+#: htdocs/luci-static/resources/view/frr/main.js:583
+#: htdocs/luci-static/resources/view/frr/main.js:650
 msgid "无效 IPv4 地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:221
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:313
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:367
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:431
+#: htdocs/luci-static/resources/view/frr/main.js:318
+#: htdocs/luci-static/resources/view/frr/main.js:412
+#: htdocs/luci-static/resources/view/frr/main.js:455
+#: htdocs/luci-static/resources/view/frr/main.js:534
 msgid "无效 IPv4 网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:234
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:554
+#: htdocs/luci-static/resources/view/frr/main.js:331
+#: htdocs/luci-static/resources/view/frr/main.js:662
 msgid "无效 IPv4/IPv6 地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:467
+#: htdocs/luci-static/resources/view/frr/main.js:575
 msgid "无效 IPv6 地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:225
+#: htdocs/luci-static/resources/view/frr/main.js:322
 msgid "无效 IPv6 网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:168
+#: htdocs/luci-static/resources/view/frr/main.js:256
 msgid "无效主机名"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:504
+#: htdocs/luci-static/resources/view/frr/main.js:612
 msgid "无效前缀"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:303
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:316
+#: htdocs/luci-static/resources/view/frr/main.js:402
+#: htdocs/luci-static/resources/view/frr/main.js:415
 msgid "无效区域 ID"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:520
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:556
+#: htdocs/luci-static/resources/view/frr/main.js:628
+#: htdocs/luci-static/resources/view/frr/main.js:664
 msgid "无效地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:257
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:396
+#: htdocs/luci-static/resources/view/frr/main.js:356
+#: htdocs/luci-static/resources/view/frr/main.js:497
 msgid "无效网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:93
+#: htdocs/luci-static/resources/view/frr/main.js:176
 msgid "无法连接 vtysh——FRR 是否已安装并运行？"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:170
+#: htdocs/luci-static/resources/view/frr/main.js:555
+msgid "无线（wireless）"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:258
 msgid "日志级别"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:327
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:379
+#: htdocs/luci-static/resources/view/frr/main.js:428
+#: htdocs/luci-static/resources/view/frr/main.js:480
 msgid "明文"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:511
+#: htdocs/luci-static/resources/view/frr/main.js:619
 msgid "显式空标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:305
+#: htdocs/luci-static/resources/view/frr/main.js:404
 msgid "普通区域"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:240
+#: htdocs/luci-static/resources/view/frr/main.js:337
 msgid "更新源"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:359
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:389
+#: htdocs/luci-static/resources/view/frr/main.js:468
+#: htdocs/luci-static/resources/view/frr/main.js:490
 msgid "更新间隔（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:280
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:356
+#: htdocs/luci-static/resources/view/frr/main.js:379
+#: htdocs/luci-static/resources/view/frr/main.js:466
 msgid "最大等价路由条数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:241
+#: htdocs/luci-static/resources/view/frr/main.js:338
 msgid "最大跳跃数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:560
+#: htdocs/luci-static/resources/view/frr/main.js:668
 msgid "最小发送间隔（毫秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:562
+#: htdocs/luci-static/resources/view/frr/main.js:670
 msgid "最小接收间隔（毫秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:172
+#: htdocs/luci-static/resources/view/frr/main.js:555
+msgid "有线（wired）"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:267
 msgid "服务状态"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:107
+#: htdocs/luci-static/resources/view/frr/main.js:194
 msgid "未启用"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:91
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:109
+#: htdocs/luci-static/resources/view/frr/api.js:114
+msgid "未检测到改动，跳过 FRR 配置重新生成。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:174
+#: htdocs/luci-static/resources/view/frr/main.js:196
 msgid "未运行"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:493
+#: htdocs/luci-static/resources/view/frr/main.js:601
 msgid "本地块结束标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:491
+#: htdocs/luci-static/resources/view/frr/main.js:599
 msgid "本地块起始标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:213
+#: htdocs/luci-static/resources/view/frr/main.js:310
 msgid "本地路由管理距离"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:197
+#: htdocs/luci-static/resources/view/frr/main.js:294
 msgid "本机 AS 号"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:240
+#: htdocs/luci-static/resources/view/frr/main.js:337
 msgid "本端 IP 地址或接口名。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:555
+#: htdocs/luci-static/resources/view/frr/main.js:663
 msgid "本端地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:222
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:223
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:226
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:227
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:291
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:292
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:338
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:339
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:370
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:371
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:397
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:398
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:415
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:416
+#: htdocs/luci-static/resources/view/frr/main.js:319
+#: htdocs/luci-static/resources/view/frr/main.js:320
+#: htdocs/luci-static/resources/view/frr/main.js:323
+#: htdocs/luci-static/resources/view/frr/main.js:324
+#: htdocs/luci-static/resources/view/frr/main.js:390
+#: htdocs/luci-static/resources/view/frr/main.js:391
+#: htdocs/luci-static/resources/view/frr/main.js:439
+#: htdocs/luci-static/resources/view/frr/main.js:440
+#: htdocs/luci-static/resources/view/frr/main.js:458
+#: htdocs/luci-static/resources/view/frr/main.js:459
+#: htdocs/luci-static/resources/view/frr/main.js:498
+#: htdocs/luci-static/resources/view/frr/main.js:499
+#: htdocs/luci-static/resources/view/frr/main.js:518
+#: htdocs/luci-static/resources/view/frr/main.js:519
 msgid "格式：协议[:度量值[:路由映射]]"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:446
+#: htdocs/luci-static/resources/view/frr/main.js:549
 msgid "格式：地址族:协议[:度量值]"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:443
+#: htdocs/luci-static/resources/view/frr/main.js:546
 msgid "格式：地址族:协议[:度量值]，如 ipv4:kernel"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:558
+#: htdocs/luci-static/resources/view/frr/main.js:666
 msgid "检测倍数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:530
+#: htdocs/luci-static/resources/view/frr/main.js:638
 msgid "段条目"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:571
-msgid ""
-"每行一条命令，缩进用空格表示。用于 NHRP、Segment-Routing、PBR、FabricD 等未单"
-"独建模的协议。"
+#: htdocs/luci-static/resources/view/frr/main.js:680
+msgid "每行一条命令，缩进用空格表示。用于 NHRP、PBR、FabricD 等未单独建模的协议；对应的守护进程开关在\"全局\"标签页。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:525
-msgid ""
-"每行一条，如 \"candidate-path preference 100 name CP1 explicit segment-list "
-"SL1\" 或 \"... dynamic\"。"
+#: htdocs/luci-static/resources/view/frr/main.js:633
+msgid "每行一条，如 \"candidate-path preference 100 name CP1 explicit segment-list SL1\" 或 \"... dynamic\"。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:531
-msgid ""
-"每行一条，如 \"index 10 mpls label 16001\"、\"index 20 nai prefix "
-"10.1.2.1/32 iface 1\"、\"index 30 nai adjacency 10.1.20.1 10.1.20.2\"。邻接 "
-"SID 通过 nai adjacency 引用（FRR 不支持手工指派邻接 SID）。"
+#: htdocs/luci-static/resources/view/frr/main.js:639
+msgid "每行一条，如 \"index 10 mpls label 16001\"、\"index 20 nai prefix 10.1.2.1/32 iface 1\"、\"index 30 nai adjacency 10.1.20.1 10.1.20.2\"。邻接 SID 通过 nai adjacency 引用（FRR 不支持手工指派邻接 SID）。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:513
+#: htdocs/luci-static/resources/view/frr/api.js:110
+msgid "注意：%s 也有未提交的改动，会随本次保存一起提交。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:621
 msgid "清除 N 标志"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:363
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:393
+#: htdocs/luci-static/resources/view/frr/main.js:472
+#: htdocs/luci-static/resources/view/frr/main.js:494
 msgid "清除时间（秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:243
+#: htdocs/luci-static/resources/view/frr/main.js:340
 msgid "激活"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:302
+#: htdocs/luci-static/resources/view/frr/main.js:401
 msgid "点分或整数，如 0"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:422
+#: htdocs/luci-static/resources/view/frr/main.js:525
 msgid "点到点网络"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:350
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:545
+#: htdocs/luci-static/resources/view/frr/main.js:451
+#: htdocs/luci-static/resources/view/frr/main.js:653
 msgid "版本"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:116
+#: htdocs/luci-static/resources/view/frr/main.js:168
+msgid "状态采集超时"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:204
 msgid "界面配置"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:272
+#: htdocs/luci-static/resources/view/frr/main.js:294
+msgid "留空则不会生成 BGP 配置。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:582
+msgid "留空则不生成 address-family 段。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:296
+msgid "留空则不生成 bgp router-id 行。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:252
+msgid "留空则使用系统主机名。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:580
 msgid "留空则自动选择。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:70
+#: htdocs/luci-static/resources/view/frr/main.js:370
+msgid "留空则自动选择。FRR 的 OSPF 为单实例，无进程号。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:146
 msgid "目的网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:512
+#: htdocs/luci-static/resources/view/frr/main.js:620
 msgid "禁止次末跳弹出 (no-php-flag)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:164
+#: htdocs/luci-static/resources/view/frr/main.js:251
 msgid "禁用后将停止所有路由守护进程。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:509
+#: htdocs/luci-static/resources/view/frr/main.js:617
 msgid "算法"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:506
+#: htdocs/luci-static/resources/view/frr/main.js:614
 msgid "索引"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:506
+#: htdocs/luci-static/resources/view/frr/main.js:614
 msgid "绝对标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:346
+#: htdocs/luci-static/resources/view/frr/main.js:191
+msgid "缺少%s"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:446
 msgid "网络与重发布"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:409
+#: htdocs/luci-static/resources/view/frr/main.js:511
 msgid "网络实体标题，如 49.0001.0000.0000.0001.00"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:323
+#: htdocs/luci-static/resources/view/frr/main.js:424
 msgid "网络类型"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:194
+#: htdocs/luci-static/resources/view/frr/main.js:290
 msgid "聚合地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:252
+#: htdocs/luci-static/resources/view/frr/main.js:350
 msgid "聚合网段"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:495
+#: htdocs/luci-static/resources/view/frr/main.js:603
 msgid "节点最大标签栈深度 (MSD)"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:541
+#: htdocs/luci-static/resources/view/frr/main.js:649
 msgid "虚拟 IP 地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:537
+#: htdocs/luci-static/resources/view/frr/main.js:645
 msgid "虚拟路由器 ID，1-255。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:307
+#: htdocs/luci-static/resources/view/frr/main.js:406
 msgid "虚连接（过渡区域路由器 ID）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:331
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:377
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:432
+#: htdocs/luci-static/resources/view/frr/main.js:432
+#: htdocs/luci-static/resources/view/frr/main.js:478
+#: htdocs/luci-static/resources/view/frr/main.js:535
 msgid "被动接口"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:366
+#: htdocs/luci-static/resources/view/frr/main.js:454
 msgid "要宣告的网段，如 192.168.1.0/24"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:328
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:380
+#: htdocs/luci-static/resources/view/frr/main.js:429
+#: htdocs/luci-static/resources/view/frr/main.js:481
 msgid "认证密码"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:326
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:378
+#: htdocs/luci-static/resources/view/frr/main.js:427
+#: htdocs/luci-static/resources/view/frr/main.js:479
 msgid "认证方式"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:410
+#: htdocs/luci-static/resources/view/frr/main.js:512
 msgid "设备类型"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:71
+#: htdocs/luci-static/resources/view/frr/main.js:147
 msgid "距离"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:190
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:387
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:434
+#: htdocs/luci-static/resources/view/frr/main.js:488
+#: htdocs/luci-static/resources/view/frr/main.js:537
 msgid "路由优先级"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:352
+#: htdocs/luci-static/resources/view/frr/main.js:462
 msgid "路由优先级（管理距离）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:199
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:272
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:336
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:472
+#: htdocs/luci-static/resources/view/frr/main.js:296
+#: htdocs/luci-static/resources/view/frr/main.js:370
+#: htdocs/luci-static/resources/view/frr/main.js:437
+#: htdocs/luci-static/resources/view/frr/main.js:580
 msgid "路由器 ID"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:182
+#: htdocs/luci-static/resources/view/frr/main.js:277
 msgid "路由表"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:222
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:226
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:266
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:291
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:338
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:370
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:397
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:404
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:415
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:443
+#: htdocs/luci-static/resources/view/frr/main.js:319
+#: htdocs/luci-static/resources/view/frr/main.js:323
+#: htdocs/luci-static/resources/view/frr/main.js:390
+#: htdocs/luci-static/resources/view/frr/main.js:439
+#: htdocs/luci-static/resources/view/frr/main.js:458
+#: htdocs/luci-static/resources/view/frr/main.js:498
+#: htdocs/luci-static/resources/view/frr/main.js:506
+#: htdocs/luci-static/resources/view/frr/main.js:518
+#: htdocs/luci-static/resources/view/frr/main.js:546
 msgid "路由重发布"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:91
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:109
+#: htdocs/luci-static/resources/view/frr/main.js:174
+#: htdocs/luci-static/resources/view/frr/main.js:196
 msgid "运行中"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:408
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:421
+#: htdocs/luci-static/resources/view/frr/main.js:510
+#: htdocs/luci-static/resources/view/frr/main.js:524
 msgid "进程标签"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:543
+#: htdocs/luci-static/resources/view/frr/main.js:651
 msgid "通告间隔（厘秒）"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:293
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:372
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:399
+#: htdocs/luci-static/resources/view/frr/main.js:392
+#: htdocs/luci-static/resources/view/frr/main.js:460
+#: htdocs/luci-static/resources/view/frr/main.js:500
 msgid "通告默认路由"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:235
+#: htdocs/luci-static/resources/view/frr/main.js:332
 msgid "邻居 AS 号"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:233
+#: htdocs/luci-static/resources/view/frr/main.js:330
 msgid "邻居地址"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:193
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:368
+#: htdocs/luci-static/resources/view/frr/main.js:287
+#: htdocs/luci-static/resources/view/frr/main.js:456
 msgid "邻居配置"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:354
+#: htdocs/luci-static/resources/view/frr/api.js:119
+msgid "配置已写入 FRR 并重载。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:464
 msgid "重发布路由默认度量值"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:423
+#: htdocs/luci-static/resources/view/frr/main.js:526
 msgid "链路类型"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:497
+#: htdocs/luci-static/resources/view/frr/main.js:265
+msgid "需要安装 frr-fabricd。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:263
+msgid "需要安装 frr-nhrpd。用于\"其他协议（原始配置）\"里手写的 NHRP 命令。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:605
 msgid "需要安装 frr-pathd 软件包。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:436
+#: htdocs/luci-static/resources/view/frr/main.js:264
+msgid "需要安装 frr-pbrd。"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:539
 msgid "非等价负载均衡倍数"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:324
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:413
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:424
+#: htdocs/luci-static/resources/view/frr/main.js:291
+#: htdocs/luci-static/resources/view/frr/main.js:367
+#: htdocs/luci-static/resources/view/frr/main.js:448
+#: htdocs/luci-static/resources/view/frr/main.js:507
+msgid "高级"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/frr/main.js:425
+#: htdocs/luci-static/resources/view/frr/main.js:516
+#: htdocs/luci-static/resources/view/frr/main.js:527
+#: htdocs/luci-static/resources/view/frr/main.js:555
 msgid "默认"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:286
+#: htdocs/luci-static/resources/view/frr/main.js:385
 msgid "默认 1000。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:363
+#: htdocs/luci-static/resources/view/frr/main.js:472
 msgid "默认 120。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:361
+#: htdocs/luci-static/resources/view/frr/main.js:470
 msgid "默认 180。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:284
+#: htdocs/luci-static/resources/view/frr/main.js:383
 msgid "默认 200。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:359
+#: htdocs/luci-static/resources/view/frr/main.js:468
 msgid "默认 30。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:288
+#: htdocs/luci-static/resources/view/frr/main.js:387
 msgid "默认 5000。"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:296
+#: htdocs/luci-static/resources/view/frr/main.js:395
 msgid "默认路由度量值"
 msgstr ""
 
-#: potsrc/htdocs/luci-static/resources/view/frr/main.js:66
+#: htdocs/luci-static/resources/view/frr/main.js:142
 msgid "（无路由）"
 msgstr ""

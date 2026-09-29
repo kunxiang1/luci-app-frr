@@ -1,0 +1,14 @@
+# WorkBuddy 本地工作区（会话记忆、临时脚本、界面自动化驱动、截图证据）——不属于仓库
+.workbuddy/
+
+# 编辑器 / 系统杂物
+*.swp
+*.bak
+.DS_Store
+Thumbs.db
+
+# 本地代码评审报告（含内网拓扑 / 设备信息，不上传）
+CODE-REVIEW.md
+
+# 评审截图（只被 CODE-REVIEW.md 引用，随它一起不上传；screenshots/01-04.png 是 README 用的，保留）
+screenshots/review-*.png

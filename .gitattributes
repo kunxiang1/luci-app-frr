@@ -1,2 +1,16 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# OpenWrt 的 ash / sh 对 CRLF 零容忍（`\r` 会被当成命令的一部分），
+# 下面这些一律钉死为 LF —— 即使在本机开着 core.autocrlf=true 重新检出也一样。
+*.sh              text eol=lf
+*.js              text eol=lf
+*.json            text eol=lf
+*.pot             text eol=lf
+*.po              text eol=lf
+*.md              text eol=lf
+root/etc/config/* text eol=lf
+root/usr/sbin/*   text eol=lf
+
+# 二进制
+*.png binary

@@ -7,6 +7,8 @@
 > 独立 status.js 并入 main.js 状态区；新增 frr-status 包装脚本；reload 改为 restart；
 > po/ 先删后加——中文为源语言（msgid=中文），po/zh_Hans 恒等映射 + po/templates/*.pot
 > 官方扫描器生成，供他人改翻译。
+> （v3 把"reload 改为 restart"这条又改回去了：变成按改动级别分级下发——只改配置走
+> `frr-reload.py` 增量、新增守护进程走 `reload`、移除守护进程才 `restart`，见 §3.1。）
 
 ---
 
@@ -104,13 +106,31 @@ luci-app-frr/
   `line vty` 收尾。BGP 固定输出 `no bgp ebgp-requires-policy`（10.x 默认开，静默丢 eBGP 更新）。
 - 列表型多行值（raw.lines / sr_seglist.entry / sr_policy.candidate）用
   `uci show | sed -E "s/ ?'([^']*)'/\n\1/g"` 展开，保留行内缩进。
-- 模式：无参=写盘+restart；`--stdout`=预览不落盘；`--check`=比对已装文件与将生成内容（exit 1=不一致）。
-- **一律 restart 不 reload**：init 的 reload 与 watchfrr 竞争可致守护进程死亡（10.4.1 实测，脚本内 ponytail 注释）。
+- 模式：无参=写盘+按变更级别下发；`--stdout`=预览不落盘；`--check`=比对已装文件与将生成内容（exit 1=不一致）。
+- **分级下发（v3 修订，此前是"一律 restart"）**。依据 FRR 官方文档
+  （`frr-reload.html`：frr-reload.py "attempts to update the configuration of **running daemons** …
+  calculate the delta … execute the required sequence of vtysh commands"；`setup.html` → Reloading：
+  "**This includes starting daemons that were previously stopped**" 但 "**there is no way to stop or
+  restart an individual daemon**"；维护者 Donald Sharp：frr-reload.py 本身**不写 frr.conf、也不起停守护进程**）：
+  1. **只改配置**（`daemons` 的 `=yes` 集合不变）→ `frr-reload.py --reload`，**一个守护进程都不动**
+     （真机实测：改 `distance ospf inter-area` 后所有 PID 不变、新值立即生效）；
+  2. **新增守护进程** → init 的 `reload`（重启 watchfrr 让它认新名单并拉起新守护进程，
+     frrcommon.sh 注释明确它**不会**重启其它已在跑的守护进程；实测 bgpd 起来、其余 PID 不变）；
+  3. **移除守护进程** → 只能 `restart`（文档：没有单独停某个 daemon 的办法）。
+  三者均有兜底：`frr-reload.py` 缺失（未装 frr-pythontools）或执行失败 → 退回 `restart`；
+  增量下发用看门狗套 20s 硬超时，避免挂住的子进程堵死 rpcd。
+  之前"reload 会杀守护进程"的结论**在 10.4.1 / 10.6.1 上都没有复现**（reload 后各守护进程 PID 未变），
+  保留 restart 只为"移除守护进程"这一种情况。
+- **写盘前有一道 `vtysh -C`（--dryrun）试解析**：把新生成的 frr.conf 交给每个守护进程解析但不生效
+  （实测非法配置 rc=2 并打印行号、合法 rc=0、不动 running-config），不通过就**拒绝写入**并把 vtysh 的
+  原文回给前端。这道闸专门兜住"生成器写出某个 daemon 不认的命令"——那种情况下 FRR 会拒绝整份
+  frr.conf，而界面只会看到一句含糊的失败。**顺带的审计手法**：把所有协议都启用后跑一次导出，看
+  `/tmp/frr-uci-export.log` 里还有没有 `Unknown command`/`processing failure`（10.6.1 上现为 0）。
 
 ### 3.2 UCI 数据模型（section ↔ 标签 ↔ 守护进程）
 
 ```
-config frr 'global'   enabled hostname log_level
+config frr 'global'   enabled hostname log_level nhrpd pbrd fabricd
 config bgp 'bgp'      enabled as router_id keepalive holdtime distance_{ebgp,ibgp,local}
                       maxpath_{ebgp,ibgp} gr gr_period  list network4 network6 redistribute4 redistribute6
   + bgp_neighbor(匿名) address remote_as description password update_source ebgp_multihop activate route_map_{in,out}
@@ -155,7 +175,12 @@ config sr 'sr'        enabled mpls_te gb_lower gb_upper lb_lower lb_upper node_m
 - 底部按钮：取消左、保存在右（LuCI 默认已符合）。
 - 单页 `m.tabbed=true`，每协议一个顶层标签；协议内 `s.tab()` 分子标签（BGP 6 子标签等）。
 - 文案中文为源语言（msgid），全部走 `_()`；翻译层见 po/（§3.5）。
-- 卡片常显，**不用 depends 隐藏字段**（用户明确要求）。
+- 卡片常显，**不做跨卡片的 depends 隐藏联动**（用户明确要求）；卡片内子字段
+  （认证密码跟随认证方式、gr_period 跟随 gr）允许 depends，但必须配 `retain = true`，
+  否则依赖不满足时 LuCI 会把已存值从 UCI 删掉。
+- **字段可空语义**：LuCI 的 `CBIAbstractValue` 默认 `rmempty = true`，空值走 remove 分支而非
+  报错；界面仍逐字段显式写 `.optional = true`，把"允许为空"固化进代码、不依赖框架默认值。
+  对应地，"启用但缺关键字段"由生成器跳过 + 状态矩阵"备注"列提示，**不阻断保存**。
 - 接口一律下拉：单值 `form.ListValue`（ifaceValue），多选 `form.MultiValue`（ifaceMulti），
   选项来自 `L.frr.ifaces()`（`/bin/ls /sys/class/net`，非 netifd RPC）。
 - 校验中文提示，取值范围照抄 AF schema。
@@ -185,7 +210,8 @@ vtysh 在守护进程 socket 半开时会无限挂起。五层防御：
    stdout 管道，`file.exec` 等不到 EOF，同样堵死 rpcd（本次真机踩实）；
    **同理 `service frr restart` 也绝不能继承 stdout**：watchfrr 是常驻守护进程，
    继承管道后永不关闭 → rpcd 永久挂起 → LuCI 报 "frr-uci-export failed:"（arm64 实测）。
-4. 前端对 status 再套 12 秒 JS `Promise.race` 兜底。
+4. 前端对 status 再套 20 秒 JS `Promise.race` 兜底；超时就如实显示"状态采集超时"，
+   不再伪造一份空快照去误报"未运行"（服务端最坏 3+3+5+5 秒，兜底窗口必须大于它）。
 5. vtysh 全挂时按 `/var/run/frr/*.pid`（PIDS 段）判定运行状态，不误报"未运行"。
 
 状态在 `render()` 完成后由 `fillStatus(node)` 异步填充三个占位 div
@@ -204,6 +230,16 @@ CSS 通过 `fillStatus` 里 append `<link data-frrcss>`（带 `?_=时间戳` 破
 | 邻接 SID 手工指派                    | FRR 不支持             | segment-list 的 nai adjacency 引用               |
 | SRGB/Prefix-SID 归属                 | 随 isisd 下发          | 放 IS-IS 的 `segment-routing` 块；SR-TE 归 pathd |
 | 路由表格式化                         | vtysh show 文本        | 正则解析成 6 列表格；解析失败退化 `<pre>`        |
+| 空值关键字                           | FRR 整份解析           | 生成器对每个标识符做非空门控（一个空值行会让所有守护进程拒绝整份 frr.conf） |
+| NHRP/PBR/FabricD 守护进程            | 无独立 UCI section     | `global` 段加 `nhrpd/pbrd/fabricd` 开关，命令仍走 raw |
+| RIP MD5 密钥                         | `key chain` + key-chain | 界面只收密码，链名由接口名派生（`RIP-<ifname>`） |
+| BGP 邻居"激活"                       | `bgp default ipv4-unicast` | 有未勾选邻居时输出 `no bgp default ipv4-unicast`，然后逐个显式 activate |
+| 落盘由谁做                           | LuCI footer 的两个按钮 | **不自己 apply**：等 LuCI 应用完成后派发的 `uci-applied` 事件再生成 /etc/frr（自己 apply 会抢掉 LuCI 的流程 → 弹"没有待应用的更改"+ 幽灵"未保存的配置"计数） |
+| 服务状态与生成物不一致               | `changed=0` 却停着 | 收工前用 `pidof watchfrr` 核对，该 start 就 start（勾回"启用 FRR"时 daemons 内容不变，只比文件会漏） |
+| ripngd 没有 `distance`               | 出厂 UCI 却预置了它 | UI 不提供该字段、生成器不输出（否则一行非法 → 整份 frr.conf 被所有守护进程拒绝） |
+| 重发布来源白名单                     | 各 daemon 列表不同  | 按协议分别校验，取自真机 `redistribute ?`；没跑起来问不到的用并集 |
+| 配置合法性                           | 下发前             | `vtysh -C` 试解析，不通过拒绝写入 + 把报错回前端 |
+| EIGRP 重发布                         | eigrpd 接受但不生效 | UI/生成器支持照给（配置合法），但在文档里注明 10.4.1 实测不产生 EIGRP 路由 |
 
 ## 6. 阶段计划（全部完成）
 
@@ -214,8 +250,18 @@ CSS 通过 `fillStatus` 里 append `<link data-frrcss>`（带 `?_=时间戳` 破
 - [x] **P5 编译验证**：phantun SDK 环境（192.168.234.250）编译 apk，装 133/144，CDP 端到端查菜单/JS/渲染
 - [x] **P6 真机联调**：两台组网 BGP/OSPF/RIP 邻居建立 + 路由互学，`vtysh -b` 零错误；
   状态矩阵/路由表/接口下拉/栏位宽度全部实测达标
+- [x] **P7 代码审查与修复**（`CODE-REVIEW.md`）：空值关键字、RIP MD5、BGP activate、
+  nhrpd/pbrd/fabricd 开关、`babel_interface` 入口、路由表解析、状态兜底、`uci.apply` 空 delta
+  报错、看门狗 PID 复用、幽灵"未保存的配置"计数（落盘交还 LuCI）、启用后服务未拉起、
+  **配置下发改为分级增量**等；补 `scripts/test-export.sh` 回归自检（34 条断言）。
+  双机验证：真机 A（LuCI 26.261 / FRR 10.6.1）`vtysh -b` rc 4 → 0；
+  真机 B（FRR 10.4.1 / 真实 OSPF+RIP）改配置后**所有守护进程 PID 不变**
 
 ## 7. 风险与运维
 
 - FRR 10.x mgmtd：daemons 恒 yes，界面不管。
-- reload 依赖 frr-pythontools 且与 watchfrr 竞争 → 一律 restart（有秒级中断，路由收敛场景可接受）。
+- 配置下发按改动级别分级（只改配置 → frr-reload.py 增量、不重启任何守护进程；新增协议 → reload；
+  移除协议 → restart），三种都有 restart 兜底。有秒级中断的只剩"移除协议"这一种情况。
+- `service frr restart` 的 stderr 落到 `/tmp/frr-uci-export.log`，失败时把尾部带回 `stderr` 并
+  以非 0 退出——否则前端只有一句 `frr-uci-export failed:`，看不到"守护进程为什么没起来"。
+- `/etc/config/frr` 里有明文口令（BGP password / OSPF、RIP 认证），导出后统一 chmod 0600。

@@ -2,6 +2,10 @@ config frr 'global'
 	option enabled '0'
 	option hostname 'OpenWrt'
 	option log_level 'informational'
+	# 未单独建模的协议（只走"其他协议（原始配置）"）需要显式打开守护进程
+	option nhrpd '0'
+	option pbrd '0'
+	option fabricd '0'
 
 config bgp 'bgp'
 	option enabled '0'
@@ -33,7 +37,8 @@ config rip 'rip'
 
 config ripng 'ripng'
 	option enabled '0'
-	option distance '120'
+	# 注意：ripngd 没有 distance 命令（写了会让整份 frr.conf 被守护进程拒绝），
+	# 所以这里不再预置 distance；生成器也会忽略它。
 
 config isis 'isis'
 	option enabled '0'

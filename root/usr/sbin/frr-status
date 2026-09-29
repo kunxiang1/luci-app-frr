@@ -4,6 +4,9 @@
 # hung child wedges all RPC. This wrapper guarantees each call returns within
 # N seconds so rpcd is never blocked. BusyBox has no `timeout` applet, hence
 # the manual background+kill.
+#
+# Output order matters: IFACES/PIDS come first because they never touch vtysh,
+# so a caller that gives up early still learns whether FRR is running.
 to() { # to <secs> <cmd...>
 	# NB: watchdog + cmd must NOT inherit our stdout — rpcd's file.exec
 	# waits for EOF on the pipe, an orphaned `sleep` would hold it open.
@@ -11,7 +14,13 @@ to() { # to <secs> <cmd...>
 	secs=$1; shift
 	"$@" </dev/null >"$out" 2>&1 &
 	p=$!
-	( sleep "$secs" </dev/null >/dev/null 2>&1; kill -9 "$p" 2>/dev/null ) &
+	# Field 22 of /proc/<pid>/stat is the process start time: compare it before
+	# killing so a recycled PID can never make the watchdog kill a bystander.
+	st=$(awk '{print $22}' "/proc/$p/stat" 2>/dev/null)
+	( sleep "$secs"
+	  [ -r "/proc/$p/stat" ] || exit 0
+	  [ "$(awk '{print $22}' "/proc/$p/stat" 2>/dev/null)" = "$st" ] && kill -9 "$p" 2>/dev/null
+	) </dev/null >/dev/null 2>&1 &
 	k=$!
 	wait "$p" 2>/dev/null
 	kill "$k" 2>/dev/null
@@ -26,7 +35,8 @@ echo "===VERSION==="
 to 3 /usr/bin/vtysh -c "show version"
 echo "===DAEMONS==="
 to 3 /usr/bin/vtysh -c "show daemons"
+# 路由表可能很大（1000+ 条），给它比版本/守护进程更宽的窗口，否则会被截成空表
 echo "===ROUTE4==="
-to 3 /usr/bin/vtysh -c "show ip route"
+to 5 /usr/bin/vtysh -c "show ip route"
 echo "===ROUTE6==="
-to 3 /usr/bin/vtysh -c "show ipv6 route"
+to 5 /usr/bin/vtysh -c "show ipv6 route"
